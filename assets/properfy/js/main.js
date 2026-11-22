@@ -256,6 +256,18 @@
 
   PF.$$('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
 
+  /* ── :has() fallback ──────────────────────────────────────────────────
+     css/main.css flattens the seam between two stacked .wrapper sections
+     with `.wrapper:has(+ .wrapper)::after`. Browsers without :has() support
+     (Safari <15.4, Firefox <121) drop that whole rule, leaving the diagonal
+     cut visible — mirror it with a plain class those browsers do apply. */
+  if (!(w.CSS && w.CSS.supports && w.CSS.supports('selector(:has(+ *))'))) {
+    PF.$$('.wrapper').forEach(function (el) {
+      var next = el.nextElementSibling;
+      if (next && next.classList.contains('wrapper')) el.classList.add('js-next-wrapper');
+    });
+  }
+
   /* ── Preload reveal ──────────────────────────────────────────────────────
      No first-visit loader here (that existed only to show off Properfy's own
      "property"→"properfy" wordmark morph, which has no Rapid House Buyer
