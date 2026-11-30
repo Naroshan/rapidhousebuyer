@@ -11,6 +11,8 @@ rapidhousebuyer.co.uk/
 │   ├── about.html                (Company, EEAT, credentials)
 │   ├── how-it-works.html         (Process detail page)
 │   ├── services.html             (Services hub)
+│   ├── auctions.html             (Rapid House Auctions — modern online auction route, cross-sold
+│   │                               from services/how-it-works/FAQ/homepage; 24hr/3/5/7-day bidding)
 │   ├── repossession.html         (Top intent — highest urgency)
 │   ├── probate.html
 │   ├── landlords.html
@@ -70,6 +72,9 @@ Coverage note: the business now positions as **England & Wales**-wide (not Londo
 ### Tier 2 — Service-Specific Intent
 | Keyword | Page |
 |---|---|
+| sell house at auction uk | auctions.html |
+| modern method of auction | auctions.html |
+| online house auction fast | auctions.html |
 | sell house probate london | probate.html |
 | landlord sell property fast london | landlords.html |
 | sell house divorce london | divorce.html |
@@ -171,6 +176,13 @@ Not yet mapped to a page (tracked for future content, no dedicated URL currently
 ### Service Pages → Related Services
 - Each service page sidebars link to 3-4 related service pages
 - All service pages link to how-it-works and faq
+- **auctions.html (2026-11)**: a new cross-sell page positioning Rapid House Auctions (modern online
+  auction route via a partner platform, bidding runs 24hr/3/5/7-day) alongside the direct cash offer.
+  Linked from the nav menu and footer Services column on all 19 `pages/*.html` files (not the 2 noindex
+  PPC landing pages, nor locations/combo pages — kept to a bounded, high-value set rather than a sitewide
+  sweep) plus the homepage; a dedicated cross-sell paragraph on services.html and how-it-works.html; and
+  a matching FAQ entry on both the homepage and faq.html. Not yet extended to its own location-specific
+  pages — flag if that's wanted once this page has real traffic/conversion data to justify it.
 
 ### Location Pages → Service Pages
 - Each location page has a "Situations We Help With in [area]" pill row linking to all 7 of its own combo
@@ -478,8 +490,9 @@ window.dataLayer.push({ event: 'generate_lead', event_category: 'Lead' });
 
 ---
 
-*Strategy document prepared for rapidhousebuyer.co.uk. Review quarterly. Last synced to live site: 2026-09-14
+*Strategy document prepared for rapidhousebuyer.co.uk. Review quarterly. Last synced to live site: 2026-11-30
 (128 base location pages + 896 Service x Location combo pages, including an 8-postcode inner-London pilot with
 its own 56 combo pages; England & Wales positioning; GTM/dataLayer analytics; light/blue site redesign;
 combo-page content differentiation + `ACTIVE_LOCATIONS` canonical consolidation; 404.html added; sitewide
-"Last updated" freshness dates; homepage SearchAction removed).*
+"Last updated" freshness dates; homepage SearchAction removed; `/zh-cn/` and `/zh-hk/` overseas-investor
+landing pages added; `pages/auctions.html` — Rapid House Auctions — added as a new cross-sell page).*
