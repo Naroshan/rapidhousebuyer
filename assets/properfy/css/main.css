@@ -354,6 +354,7 @@ p { margin: 0 0 1.25em; }
 #menu .inner {
   position: relative;
   width: min(27rem, 100%);
+  max-height: calc(100vh - 32px);
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
   margin: 0;
@@ -711,6 +712,8 @@ body.is-preload .banner-card { opacity: 0; transform: translateY(1.5rem); }
 /* When another section follows, fill the whole band: the next section's
    triangle sits on top, so the diagonal has no background seam. */
 .wrapper:has(+ .wrapper)::after { clip-path: none; }
+/* :has() fallback for Safari <15.4 / Firefox <121, applied by main.js. */
+.wrapper.js-next-wrapper::after { clip-path: none; }
 .wrapper > .inner { position: relative; z-index: 1; padding-block: clamp(2rem, 4vw, 3.25rem); }
 
 .wrapper.style2 { --sec: #f7f6f4; }
