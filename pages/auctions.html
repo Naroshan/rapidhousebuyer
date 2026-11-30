@@ -46,6 +46,13 @@ gtag('config', 'GT-5MCNDKRF');
   <meta name="twitter:image"       content="https://rapidhousebuyer.co.uk/favicon-512.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rapidhousebuyer.co.uk"},{"@type":"ListItem","position":2,"name":"Rapid House Auctions","item":"https://rapidhousebuyer.co.uk/pages/auctions"}]}</script>
 <style>
+/* pages.css's own .btn rule (loaded after main.css) resets border-style to
+   none on every .btn, which silently strips .btn--outline's border on any
+   page loading both stylesheets. Rebuild it here with enough specificity
+   to win regardless of load order, so this CTA isn't invisible text next
+   to two solid buttons. */
+.page-hero__ctas a.btn--outline{border:2px solid rgba(234,88,12,.4);color:#18181b;background:transparent}
+.page-hero__ctas a.btn--outline:hover{border-color:#ea580c;background:rgba(234,88,12,.06)}
 .duration-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem}
 @media (max-width:860px){.duration-grid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:480px){.duration-grid{grid-template-columns:1fr}}
@@ -100,15 +107,15 @@ gtag('config', 'GT-5MCNDKRF');
 
 <section class="section section--charcoal" style="padding:2.5rem 0">
   <div class="container">
-    <h2 style="font-family:'Source Sans Pro',Helvetica,Arial,sans-serif;font-size:1.2rem;font-weight:600;color:#18181b;margin-bottom:.5rem;letter-spacing:-.01em;text-align:center;">Choose Your Auction Length</h2>
-    <p style="text-align:center;color:var(--txt-sec);font-size:.9rem;max-width:620px;margin:0 auto 1.5rem;">Every Rapid House Auctions listing goes live immediately — you simply choose how long bidding runs for.</p>
+    <h2 style="font-family:'Source Sans Pro',Helvetica,Arial,sans-serif;font-size:1.2rem;font-weight:600;color:#18181b;margin-bottom:.5rem;letter-spacing:-.01em;">Choose Your Auction Length</h2>
+    <p style="color:var(--txt-sec);font-size:.9rem;max-width:620px;margin:0 0 1.5rem;">Every Rapid House Auctions listing goes live immediately — you simply choose how long bidding runs for.</p>
     <div class="duration-grid">
       <div class="local-fact"><div class="local-fact__val">24 Hours</div><div class="local-fact__lbl">Maximum urgency — the fastest binding route to a sale we offer</div></div>
       <div class="local-fact"><div class="local-fact__val">3 Days</div><div class="local-fact__lbl">A short, focused window that still creates genuine competitive pressure</div></div>
       <div class="local-fact"><div class="local-fact__val">5 Days</div><div class="local-fact__lbl">Our most commonly chosen length — exposure without dragging the process out</div></div>
       <div class="local-fact"><div class="local-fact__val">7 Days</div><div class="local-fact__lbl">Maximum exposure to bidders, where reaching the strongest price matters most</div></div>
     </div>
-    <p style="font-size:.7rem;color:var(--txt-muted);text-align:center;margin-top:1rem">Your auction length is agreed with you before your property goes live, based on your timeline and how much exposure you want.</p>
+    <p style="font-size:.7rem;color:var(--txt-muted);margin-top:1rem">Your auction length is agreed with you before your property goes live, based on your timeline and how much exposure you want.</p>
   </div>
 </section>
 
