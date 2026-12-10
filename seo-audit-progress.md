@@ -30,7 +30,7 @@ own real audit and its own PDF, exactly as asked.
 ## Individual pages (33) — own audit + PDF each
 
 ### Properfy family (6)
-- [ ] index.html (homepage)
+- [x] index.html (homepage) — audited 2026-12-10, see Log
 - [ ] get-started.html
 - [ ] valuation.html
 - [ ] thank-you.html
@@ -84,3 +84,22 @@ own real audit and its own PDF, exactly as asked.
 
 (Each completed item gets an entry here: date, one-line summary of findings, PDF filename, and the commit
 hash of any fix applied. Added as the loop progresses — do not pre-fill.)
+
+### 2026-12-10 — index.html (homepage)
+14 findings (technical/text/tracking). 9 applied directly: canonical/hreflang trailing-slash mismatch (also
+fixed reciprocally in zh-cn/zh-hk), missing preconnect to googletagmanager.com, missing Twitter Card tags +
+og:image dimensions, stale sitemap.xml lastmod, meta description cut from 196→130 chars, worked the two
+mapped-but-absent keywords ("we buy any house" 5,400/mo, "cash house buyers" 880/mo — both verified via
+Semrush this session) into visible copy, added a "Last updated" line, instrumented phone_click/
+whatsapp_click/situation_selected to dataLayer in rhb-site.js. 2 flagged, NOT applied, need a human decision:
+(a) GTM-ML5MZDK3 is completely absent from index.html AND get-started.html, contradicting CLAUDE.md/
+seo-strategy.md's "installed sitewide" claim — matters because the homepage's CTA opens get-started.html in
+an iframe modal rather than navigating, so any Meta/TikTok pixel wired through GTM won't fire anywhere on
+this funnel; needs a decision on whether to add GTM to the 6 Properfy pages, plus a live Pixel Helper check
+before assuming it's actually broken in practice; (b) LocalBusiness schema has no aggregateRating despite
+seo-strategy.md claiming it does — correctly left unfixed since there's no real, sourced rating to point to.
+Full writeup: seo-changelog-homepage.pdf (sent to user). Fix commit: (added below after commit).
+**Carries forward to every other Properfy page (get-started.html, valuation.html, thank-you.html, zh-cn,
+zh-hk)**: same GTM question, same missing "Last updated" line, same un-instrumented tel:/wa.me links (each
+page has its own JS, not shared via rhb-site.js) — check for these specifically rather than re-discovering
+from scratch.
