@@ -204,7 +204,10 @@ Not yet mapped to a page (tracked for future content, no dedicated URL currently
 ## 5. Schema Markup Implementation
 
 ### Implemented on Homepage
-- LocalBusiness schema with aggregateRating
+- LocalBusiness schema (**no `aggregateRating`** — checked directly against the live file 2026-12-10; this
+  line previously claimed otherwise. Consistent with the "needs verification" note below on the underlying
+  4.9★/347+ stats: don't add `aggregateRating` schema until there's a real, sourced rating to point to —
+  inventing one would be a structured-data integrity problem, not a fix)
 - FAQPage schema (5 key questions, matching the visible accordion exactly)
 - WebSite schema (its `SearchAction` was removed in 2026-09: the site has no `/search` route, so a
   SearchAction claiming a sitelinks-search-box capability that would 404 was a real, fixable structured-data
@@ -434,8 +437,22 @@ document.addEventListener('mouseleave', (e) => {
 
 ## 12. Analytics & Tracking Setup
 
-### Tag management ✓
-Google Tag Manager (container `GTM-ML5MZDK3`) is installed sitewide — the loader snippet in every page's `<head>` plus the `<noscript>` iframe immediately after `<body>`. All tag config (GA4, Google Ads conversion tag, triggers) lives in the GTM container itself, not in this repo. GTM does not expose a global `gtag()` — pages must never call `gtag(...)` directly.
+### Tag management ✓ (with a confirmed exception — see below)
+Google Tag Manager (container `GTM-ML5MZDK3`) is installed on every page in the older `css/main.css` template
+family — the loader snippet in every page's `<head>` plus the `<noscript>` iframe immediately after `<body>`.
+All tag config (GA4, Google Ads conversion tag, triggers) lives in the GTM container itself, not in this repo.
+GTM does not expose a global `gtag()` on those pages — they must never call `gtag(...)` directly.
+
+**Confirmed exception (2026-12-10 SEO audit, index.html):** the 6 Properfy-family pages (`index.html`,
+`get-started.html`, `valuation.html`, `thank-you.html`, `zh-cn/`, `zh-hk/`) do **not** carry GTM-ML5MZDK3 at
+all — verified by direct search, zero occurrences in `index.html` or `get-started.html`. They carry only the
+direct Google tag (`gtag.js`, ID `GT-5MCNDKRF`). This was previously undocumented and contradicts the
+"installed sitewide" claim above. It matters more than it might otherwise: the homepage's main CTA doesn't
+navigate to `get-started.html`, it opens it in an **iframe modal** (`rhb-site.js`), so any Meta Pixel or TikTok
+Pixel wired to fire via the GTM container (rather than hardcoded directly) won't fire anywhere on this funnel.
+Needs a decision — add GTM to the Properfy family, or confirm gtag.js-only is intentional — plus a live check
+with Meta Pixel Helper / TikTok Pixel Helper before assuming anything is actually broken in practice. Flagged,
+not resolved; see `seo-audit-progress.md` for the full audit trail.
 
 ### Events pushed from page JS
 ```js
