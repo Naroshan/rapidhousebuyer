@@ -106,22 +106,48 @@ blog/                       One HTML page per blog post (e.g. blog/how-fast-can-
   `<script type="application/ld+json">` blocks (typically `FAQPage`, `LocalBusiness`, `BreadcrumbList`), not a
   single `@graph`. Don't assume the `@graph` pattern when copying homepage head markup to another page. Keep
   NAP (name/address/phone) and business details consistent across pages when editing.
-- **Analytics**: Google Tag Manager is installed on every page — the loader script inline in `<head>` plus a
-  `<noscript>` iframe right after the opening `<body>` tag, container ID `GTM-ML5MZDK3`. Preserve both
-  snippets and the container ID when copying/editing head/body markup. GTM does not expose a global `gtag()`
-  function, so don't call `gtag(...)` from page JS — push events to `window.dataLayer` instead (see below).
+- **Analytics**: **Correction (2026-12-19 SEO audit)**: this section previously claimed Google Tag Manager
+  (container `GTM-ML5MZDK3`) is installed sitewide. That was checked during a full-site SEO audit and is
+  false — an exhaustive search of all 1,057 HTML files for both the GTM loader script
+  (`googletagmanager.com/gtm.js?id=GTM-...`) and its `<noscript>` iframe (`googletagmanager.com/ns.html?id=GTM-...`),
+  under any container ID, returned zero matches anywhere in the repo. There is no GTM container on this site,
+  full stop — not on a subset of pages, not under a different ID. Whatever earlier work installed it (or
+  documented it as installed) either never actually shipped it or it was later removed without this file being
+  updated; don't trust this claim's prior wording if you see it anywhere else (e.g. in old PR descriptions).
+  What **is** actually installed on every page (confirmed across every page family: homepage, old-template
+  hub pages, location pages, combo pages, blog posts, even 404.html) is Google's direct unified tag loader —
+  `<script async src="https://www.googletagmanager.com/gtag/js?id=GT-5MCNDKRF">` plus the standard inline
+  `gtag.js` bootstrap snippet (`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'GT-5MCNDKRF');`).
+  Note the `GT-` prefix (Google's newer linked/unified tag container, not a `G-` GA4 property ID or `GTM-`
+  tag-manager container) — it can fan out to a linked GA4 property and linked Google Ads account without
+  needing GTM at all, but what's actually linked to it is configured on Google's own dashboards
+  (tagmanager.google.com / Google Ads / Analytics), outside this repo, and wasn't verifiable from here.
+  Unlike real GTM, this direct snippet **does** expose a real, callable global `window.gtag()` — several
+  files call it directly and it works (confirmed in Playwright): `js/rhb-flow.js` and `js/rhb-valuation.js`
+  both call `gtag('event', 'conversion', {send_to: 'AW-18112548315/...'})` and `gtag('event', 'generate_lead', ...)`
+  directly from page JS, hardcoded, independent of any tag-manager layer. So "GTM doesn't expose gtag(), push
+  to dataLayer instead" is also not an accurate constraint in practice — both patterns (`window.gtag(...)` and
+  `window.dataLayer.push(...)`) are used across the codebase and both work, because the universal snippet
+  defines both. Keep using `window.dataLayer.push({event: '...'})` for new event instrumentation to stay
+  consistent with the existing convention (that's what every dataLayer-based example elsewhere in this file
+  refers to), but don't assume a GTM container receives it — nothing in tagmanager.google.com exists for this
+  site as far as this repo shows.
+  **Separately confirmed critical gap, not yet fixed**: a full-codebase search for `fbq(`, `connect.facebook.net`,
+  `ttq.`, and `analytics.tiktok.com` returns zero matches anywhere — there is no Meta Pixel and no TikTok Pixel
+  on this site at all, sitewide. If Meta/TikTok ad campaigns are running, they have no conversion signal and
+  no base-pixel retargeting audience from this site. Needs the real Pixel IDs from the business's own Meta/
+  TikTok Events Manager dashboards to fix — do not invent placeholder IDs.
   The cookie-consent banner (sitewide on all 1,048 pages, 404.html included — `#cookieBanner`, `rhb_consent`
-  in localStorage) is
-  UI-only: it doesn't gate this GTM snippet, which loads and fires unconditionally regardless of the
-  visitor's Accept/Decline choice. Don't assume accepting/declining the banner has any effect on tracking
-  unless that's wired up.
-  All actual tag config (Google Ads conversion tag, GA4, triggers) lives in the GTM container itself
-  (tagmanager.google.com), not in this repo. Every page with its own enquiry form pushes
+  in localStorage) is UI-only: it doesn't gate the `GT-5MCNDKRF` snippet above, which loads and fires
+  unconditionally regardless of the visitor's Accept/Decline choice. Don't assume accepting/declining the
+  banner has any effect on tracking unless that's wired up. Every page with its own enquiry form pushes
   `{event:'generate_lead', event_category:'Lead'}` to `window.dataLayer` on successful submission — that's not
   just the homepage and the 128 base location pages, but also all 896 combo pages and all 7 situation pages
   (each has its own on-page form now, not a redirect to the homepage's — see the git history for that fix).
   1,032 of 1,048 HTML files carry this push in total (404.html has no form, just CTA links, so it's not among
-  them). Keep the event name in sync with whatever trigger/tag is configured against it in GTM.
+  them). There is no GTM trigger/tag to keep this in sync with — if new tag config is ever added for an event
+  like this, it has to be hardcoded via `gtag()` the same way the existing conversion calls are, or a real GTM
+  container has to be installed sitewide first.
 
 ### Postcode pilot (inner London)
 

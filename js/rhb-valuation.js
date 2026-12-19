@@ -58,6 +58,47 @@
 		'Fair — some work needed': 0.92,
 		'Poor — significant work needed': 0.82
 	};
+
+	/* Tenure — leasehold and freehold properties don't sell for the same price even on the
+	   same street. "Share of freehold" sits between the two: it's still technically a
+	   leasehold title at the Land Registry (recorded "L" under its Duration field, same as
+	   any other leasehold — Land Registry Price Paid Data only distinguishes F/L, nothing
+	   finer), but the leaseholders jointly own the freehold reversion, so they can extend
+	   their own lease cheaply and the open-market discount vs. freehold is smaller. */
+	var TENURE_MULT = {
+		'Freehold': 1.0,
+		'Share of freehold': 0.97,
+		'Leasehold': 0.93
+	};
+
+	/* Extra reduction for how little lease is left, on top of TENURE_MULT above — only
+	   applied when tenure isn't Freehold. Mortgage lenders and buyers both get markedly more
+	   cautious under ~90 years remaining, and sharply more so under ~80 (smaller buyer pool,
+	   costlier lease extension, some lenders decline outright). Tiers are checked top-down;
+	   the first one the remaining years qualify for is used. Kept here as plain config,
+	   deliberately separate from the formula below, so the percentages can be retuned
+	   without touching any other code. */
+	var LEASE_LENGTH_TIERS = [
+		{ minYears: 90, reduction: 0.00 },
+		{ minYears: 80, reduction: 0.12 },
+		{ minYears: 0, reduction: 0.30 }
+	];
+	// Below this many remaining years, show the short-lease notice on the results screen.
+	// Matches the top LEASE_LENGTH_TIERS threshold (not just the harsher one below it), so
+	// the notice appears whenever a reduction was actually applied, not only in the worst case.
+	var SHORT_LEASE_WARNING_YEARS = 90;
+	// Assumed remaining term when "Leasehold"/"Share of freehold" is picked but the years
+	// field is left blank — long enough to land in the no-extra-reduction tier above, rather
+	// than guessing a number that would silently penalise an unanswered question.
+	var DEFAULT_LEASE_YEARS = 99;
+
+	function leaseReductionFor(years) {
+		for (var i = 0; i < LEASE_LENGTH_TIERS.length; i++) {
+			if (years >= LEASE_LENGTH_TIERS[i].minYears) return LEASE_LENGTH_TIERS[i].reduction;
+		}
+		return 0;
+	}
+
 	var OFFER_LOW = 0.75, OFFER_HIGH = 0.85;
 
 	function round(n) { return Math.round(n / 1000) * 1000; }
@@ -66,13 +107,26 @@
 		var base = BASE_VALUES[data.type] || 420000;
 		var bedMult = BEDROOM_MULT[data.bedrooms] || 1.0;
 		var condMult = CONDITION_MULT[data.condition] || 1.0;
-		var estimate = round(base * bedMult * condMult);
+		var tenureMult = TENURE_MULT[data.tenure] || 1.0;
+
+		var isLeasehold = data.tenure === 'Leasehold' || data.tenure === 'Share of freehold';
+		var leaseYears = null, leaseMult = 1.0;
+		if (isLeasehold) {
+			leaseYears = parseInt(data.leaseYears, 10);
+			if (!data.leaseYears || isNaN(leaseYears)) leaseYears = DEFAULT_LEASE_YEARS;
+			leaseYears = Math.max(0, leaseYears);
+			leaseMult = 1 - leaseReductionFor(leaseYears);
+		}
+
+		var estimate = round(base * bedMult * condMult * tenureMult * leaseMult);
 		return {
 			estimate: estimate,
 			rangeLow: round(estimate * 0.95),
 			rangeHigh: round(estimate * 1.05),
 			offerLow: round(estimate * OFFER_LOW),
-			offerHigh: round(estimate * OFFER_HIGH)
+			offerHigh: round(estimate * OFFER_HIGH),
+			leaseYears: leaseYears,
+			shortLease: leaseYears !== null && leaseYears < SHORT_LEASE_WARNING_YEARS
 		};
 	}
 
@@ -88,7 +142,7 @@
 
 	var SEQ = ['form', 'generating', 'results', 'done'];
 	var state = {
-		data: { postcode: '', bedrooms: '', bathrooms: '', type: '', condition: '' },
+		data: { postcode: '', bedrooms: '', bathrooms: '', type: '', condition: '', tenure: '', leaseYears: '', groundRent: '', serviceCharge: '' },
 		result: null,
 		contact: { pref: 'phone' }
 	};
@@ -156,10 +210,28 @@
 			['Excellent — recently renovated', 'Good — well maintained', 'Fair — some work needed', 'Poor — significant work needed'].map(function (o) {
 				return '<option' + (dd.condition === o ? ' selected' : '') + '>' + o + '</option>';
 			}).join('') + '</select></div>' +
+			'<div class="field"><label for="v-tenure">Tenure</label><select id="v-tenure" name="tenure" data-tenure-select><option value="">Select tenure</option>' +
+			['Freehold', 'Leasehold', 'Share of freehold'].map(function (o) {
+				return '<option' + (dd.tenure === o ? ' selected' : '') + '>' + o + '</option>';
+			}).join('') + '</select></div>' +
+			'</div>' +
+			'<div class="fields" data-leasehold-fields style="display:none">' +
+			'<div class="field"><label for="v-lease-years">Years left on the lease</label><input type="number" id="v-lease-years" name="leaseYears" inputmode="numeric" min="0" max="999" placeholder="e.g. 95" value="' + esc(dd.leaseYears) + '"></div>' +
+			'<div class="field half"><label for="v-ground-rent">Ground rent <span class="opt">(£/year)</span></label><input type="number" id="v-ground-rent" name="groundRent" inputmode="numeric" min="0" placeholder="e.g. 250" value="' + esc(dd.groundRent) + '"></div>' +
+			'<div class="field half"><label for="v-service-charge">Service charge <span class="opt">(£/year)</span></label><input type="number" id="v-service-charge" name="serviceCharge" inputmode="numeric" min="0" placeholder="e.g. 1800" value="' + esc(dd.serviceCharge) + '"></div>' +
 			'</div>' +
 			'<div class="step-actions"><button type="submit" class="btn btn-primary btn-lg">Get My Free Valuation' + icon('arrow') + '</button></div>' +
 			'<p class="faint small">' + icon('lock') + ' Your data is never shared. No credit check, no obligation.</p>' +
 			'</form></div>';
+
+		var tenureSel = $('[data-tenure-select]', stage);
+		var leaseWrap = $('[data-leasehold-fields]', stage);
+		function syncLeaseFields() {
+			var isLeasehold = tenureSel.value === 'Leasehold' || tenureSel.value === 'Share of freehold';
+			leaseWrap.style.display = isLeasehold ? '' : 'none';
+		}
+		tenureSel.addEventListener('change', syncLeaseFields);
+		syncLeaseFields();
 
 		$('[data-valuation-form]', stage).addEventListener('submit', function (e) {
 			e.preventDefault();
@@ -169,6 +241,11 @@
 			dd.bathrooms = el.bathrooms.value || '2 bathrooms';
 			dd.type = el.type.value || 'Semi-detached house';
 			dd.condition = el.condition.value || 'Good — well maintained';
+			dd.tenure = el.tenure.value || 'Freehold';
+			var isLeaseholdTenure = dd.tenure === 'Leasehold' || dd.tenure === 'Share of freehold';
+			dd.leaseYears = isLeaseholdTenure ? el.leaseYears.value.trim() : '';
+			dd.groundRent = isLeaseholdTenure ? el.groundRent.value.trim() : '';
+			dd.serviceCharge = isLeaseholdTenure ? el.serviceCharge.value.trim() : '';
 			go('generating');
 		});
 	}
@@ -208,6 +285,7 @@
 
 	function renderResults() {
 		var r = state.result, dd = state.data;
+		var isLeasehold = dd.tenure === 'Leasehold' || dd.tenure === 'Share of freehold';
 		stage.innerHTML =
 			'<div class="step">' +
 			'<p class="eyebrow">Your estimate is ready</p>' +
@@ -219,6 +297,9 @@
 			'<div class="val-meta">' +
 			'<div class="val-meta-item"><div class="val-meta-label">Property type</div><div class="val-meta-value">' + esc(dd.type) + '</div></div>' +
 			'<div class="val-meta-item"><div class="val-meta-label">Bedrooms</div><div class="val-meta-value">' + esc(dd.bedrooms) + '</div></div>' +
+			'<div class="val-meta-item"><div class="val-meta-label">Tenure</div><div class="val-meta-value">' + esc(dd.tenure || 'Freehold') + (isLeasehold ? ' (' + esc(r.leaseYears) + ' yrs left)' : '') + '</div></div>' +
+			(isLeasehold && dd.groundRent ? '<div class="val-meta-item"><div class="val-meta-label">Ground rent</div><div class="val-meta-value">£' + esc(dd.groundRent) + '/yr</div></div>' : '') +
+			(isLeasehold && dd.serviceCharge ? '<div class="val-meta-item"><div class="val-meta-label">Service charge</div><div class="val-meta-value">£' + esc(dd.serviceCharge) + '/yr</div></div>' : '') +
 			'<div class="val-meta-item"><div class="val-meta-label">Postcode</div><div class="val-meta-value">' + esc(dd.postcode) + '</div></div>' +
 			'</div></div>' +
 			'<div class="offer-block">' +
@@ -226,7 +307,10 @@
 			'<div class="offer-figure">' + money(r.offerLow) + ' – ' + money(r.offerHigh) + '</div>' +
 			'<p class="offer-note">We typically offer 75–85% of open market value, in exchange for a fast, certain, zero-fee sale — offer within 2 hours, exchange in as little as 24 hours.</p>' +
 			'</div>' +
-			'<div class="notice">' + icon('info') + '<span><strong>Worth knowing:</strong> this is an indicative estimate based on typical London/M25 prices for this property type, bedroom count and condition — not a formal valuation or a live market lookup. Your in-house RICS survey gives you a precise, free figure with no obligation.</span></div>' +
+			(r.shortLease ?
+				'<div class="notice">' + icon('info') + '<span><strong>Short lease:</strong> with ' + esc(r.leaseYears) + ' years left, mortgage lenders get considerably more cautious and extending the lease gets markedly more expensive the shorter it runs — that’s already reflected in the estimate above. As a cash buyer, we can move forward regardless of lease length.</span></div>'
+				: '') +
+			'<div class="notice">' + icon('info') + '<span><strong>Worth knowing:</strong> this is an indicative estimate based on typical London/M25 prices for this property type, bedroom count, condition' + (isLeasehold ? ', tenure and remaining lease length' : ' and tenure') + ' — not a formal valuation or a live market lookup. Your in-house RICS survey gives you a precise, free figure with no obligation.</span></div>' +
 			renderLeadForm() +
 			'</div>';
 
@@ -300,6 +384,12 @@
 		fd.append('bedrooms', dd.bedrooms);
 		fd.append('bathrooms', dd.bathrooms);
 		fd.append('condition', dd.condition);
+		fd.append('tenure', dd.tenure || 'Freehold');
+		if (dd.tenure === 'Leasehold' || dd.tenure === 'Share of freehold') {
+			fd.append('lease_years_remaining', String(r.leaseYears));
+			if (dd.groundRent) fd.append('ground_rent_annual', dd.groundRent);
+			if (dd.serviceCharge) fd.append('service_charge_annual', dd.serviceCharge);
+		}
 		fd.append('estimated_value', String(r.estimate));
 		fd.append('estimated_offer_range', money(r.offerLow) + ' - ' + money(r.offerHigh));
 		fd.append('source', 'Free Valuation Tool');
@@ -341,11 +431,19 @@
 
 		$('[data-restart]', stage).addEventListener('click', function (e) {
 			e.preventDefault();
-			state.data = { postcode: '', bedrooms: '', bathrooms: '', type: '', condition: '' };
+			state.data = { postcode: '', bedrooms: '', bathrooms: '', type: '', condition: '', tenure: '', leaseYears: '', groundRent: '', serviceCharge: '' };
 			state.result = null;
 			go('form');
 		});
 	}
+
+	/* ── Phone / WhatsApp click tracking ────────────────────────────────── */
+	d.addEventListener('click', function (e) {
+		var tel = e.target.closest && e.target.closest('a[href^="tel:"]');
+		if (tel) { w.dataLayer = w.dataLayer || []; w.dataLayer.push({ event: 'phone_click' }); return; }
+		var wa = e.target.closest && e.target.closest('a[href^="https://wa.me/"]');
+		if (wa) { w.dataLayer = w.dataLayer || []; w.dataLayer.push({ event: 'whatsapp_click' }); }
+	});
 
 	/* ── Start ───────────────────────────────────────────────────────────── */
 

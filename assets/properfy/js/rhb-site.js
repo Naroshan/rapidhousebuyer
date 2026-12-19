@@ -92,6 +92,8 @@
 				grid.querySelectorAll('.situation-pill').forEach(function(p){ p.setAttribute('aria-pressed','false'); });
 				pill.setAttribute('aria-pressed','true');
 				var key = pill.getAttribute('data-situation');
+				window.dataLayer = window.dataLayer || [];
+				window.dataLayer.push({event:'situation_selected', situation:key});
 				var d = DATA[key];
 				if(!d) return;
 				panel.innerHTML =
@@ -147,6 +149,21 @@
 			if(e.data && e.data.rhbFlow === 'close') closeFlowModal();
 		});
 	}
+
+	/* Phone / WhatsApp click tracking */
+	document.addEventListener('click', function(e){
+		var tel = e.target.closest('a[href^="tel:"]');
+		if(tel){
+			window.dataLayer = window.dataLayer || [];
+			window.dataLayer.push({event:'phone_click'});
+			return;
+		}
+		var wa = e.target.closest('a[href^="https://wa.me/"]');
+		if(wa){
+			window.dataLayer = window.dataLayer || [];
+			window.dataLayer.push({event:'whatsapp_click'});
+		}
+	});
 
 	/* Cookie banner */
 	var banner = document.getElementById('cookieBanner');

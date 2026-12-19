@@ -51,3 +51,17 @@
 	shade.addEventListener('click', close);
 	document.addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); });
 })();
+
+(function(){
+	document.addEventListener('click', function(e){
+		var a = e.target.closest ? e.target.closest('a') : null;
+		if(!a) return;
+		var href = a.getAttribute('href') || '';
+		window.dataLayer = window.dataLayer || [];
+		if(href.indexOf('tel:') === 0){
+			window.dataLayer.push({ event: 'phone_click' });
+		}else if(href.indexOf('wa.me') !== -1){
+			window.dataLayer.push({ event: 'whatsapp_click' });
+		}
+	});
+})();

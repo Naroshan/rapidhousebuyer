@@ -234,7 +234,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <p class="lead">{lead}</p>
       <p style="font-size:.75rem;color:#6b7280;margin:-.5rem 0 1rem;">Last updated: {last_updated}</p>
       <a href="#enquiry" class="btn btn--primary">Get a Free Cash Offer</a>
-      <a href="https://wa.me/442071991698?text={wa_text}" class="btn btn--wa" target="_blank">WhatsApp Us</a>
+      <a href="https://wa.me/447757137797?text={wa_text}" class="btn btn--wa" target="_blank">WhatsApp Us</a>
     </div>
   </div>
   <div class="content-section">
@@ -296,7 +296,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <p class="footer__about">Direct cash buyer purchasing residential properties across England and Wales. In-house surveyors, same-day valuations, 24-hour exchange.</p>
         <div class="footer__contacts">
           <a href="tel:+442071991698" class="footer__contact">&#128222; 020 7199 1698</a>
-          <a href="https://wa.me/442071991698" class="footer__contact" target="_blank" rel="noopener">&#128172; WhatsApp</a>
+          <a href="https://wa.me/447757137797" class="footer__contact" target="_blank" rel="noopener">&#128172; WhatsApp</a>
           <a href="mailto:enquiries@rapidhousebuyer.co.uk" class="footer__contact">&#9993;&#65039; enquiries@rapidhousebuyer.co.uk</a>
           <span class="footer__contact">&#128205; 30 St Mary Axe, London EC3A 8BF</span>
         </div>
@@ -318,7 +318,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </footer>
 <div class="mobile-contact-bar">
   <a href="tel:+442071991698" class="mobile-contact-bar__btn mobile-contact-bar__btn--call">&#128222; Call Now</a>
-  <a href="https://wa.me/442071991698?text=Hi+I'd+like+a+free+cash+offer" class="mobile-contact-bar__btn mobile-contact-bar__btn--wa" target="_blank" rel="noopener">&#128172; WhatsApp</a>
+  <a href="https://wa.me/447757137797?text=Hi+I'd+like+a+free+cash+offer" class="mobile-contact-bar__btn mobile-contact-bar__btn--wa" target="_blank" rel="noopener">&#128172; WhatsApp</a>
 </div>
 <div class="cookie-banner" id="cookieBanner" role="dialog" aria-label="Cookie consent">
   <p>We use cookies to improve your experience. <a href="/pages/privacy">Privacy Policy</a> &middot; <a href="/pages/cookies">Cookie Policy</a>.</p>
@@ -348,7 +348,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         if(j.ok){{
           var s=document.createElement('div');
           s.style.cssText='padding:2rem;text-align:center';
-          s.innerHTML='<div style="font-size:2.5rem;margin-bottom:1rem">&#9989;</div><h3 style="font-family:\\'Plus Jakarta Sans\\',-apple-system,sans-serif;color:#111827;margin-bottom:.5rem">Enquiry Received</h3><p style="color:#4b5563;font-size:.875rem;line-height:1.7">A consultant will contact you within <strong style="color:#ea580c">2 hours</strong>.<br>Call <a href="tel:+442071991698" style="color:#ea580c">020 7199 1698</a> or <a href="https://wa.me/442071991698" style="color:#25D366" target="_blank">WhatsApp us</a>.</p>';
+          s.innerHTML='<div style="font-size:2.5rem;margin-bottom:1rem">&#9989;</div><h3 style="font-family:\\'Plus Jakarta Sans\\',-apple-system,sans-serif;color:#111827;margin-bottom:.5rem">Enquiry Received</h3><p style="color:#4b5563;font-size:.875rem;line-height:1.7">A consultant will contact you within <strong style="color:#ea580c">2 hours</strong>.<br>Call <a href="tel:+442071991698" style="color:#ea580c">020 7199 1698</a> or <a href="https://wa.me/447757137797" style="color:#25D366" target="_blank">WhatsApp us</a>.</p>';
           form.style.display='none'; form.parentNode.appendChild(s);
           window.dataLayer = window.dataLayer || []; window.dataLayer.push({{event:'generate_lead',event_category:'Lead'}});
         }} else {{

@@ -109,7 +109,7 @@ One primary target URL per keyword cluster, so each high-value topic has a singl
 | sell house fast uk | sell house uk, sell my house, selling my house, sell house quickly | C/I | / (homepage) | `generate_lead` form submit |
 | cash house buyers | we buy any house, cash property buyers uk | C | / , /pages/services.html | form submit / call |
 | property buying company | the property buying company (competitor brand — do not target directly) | I | /blog/what-is-a-property-buying-company.html | click-through to /pages/services.html |
-| value my house uk | house worth uk, house valuation uk, house valuation london | C/I | /pages/how-it-works.html (commercial), /blog/property-valuation-guide.html (informational) | form submit / read-through |
+| value my house uk | house worth uk, house valuation uk, house valuation london, free instant house valuation | C/I | /valuation.html (commercial — the actual valuation tool, missing from this map until the 2026-12-19 SEO audit found it undocumented despite being indexed and ranking-eligible), /pages/how-it-works.html (commercial), /blog/property-valuation-guide.html (informational) | form submit / read-through |
 | average time to sell a house uk | how long to sell a house uk, selling a house | I | /blog/how-fast-can-you-sell-a-house-uk.html | click-through to /#valuation-form |
 | stop repossession | sell house repossession notice | C | /pages/repossession.html | form submit / call (highest urgency) |
 | sell house probate | probate property sale | C | /pages/probate.html | form submit |
@@ -204,7 +204,10 @@ Not yet mapped to a page (tracked for future content, no dedicated URL currently
 ## 5. Schema Markup Implementation
 
 ### Implemented on Homepage
-- LocalBusiness schema with aggregateRating
+- LocalBusiness schema (**no `aggregateRating`** — checked directly against the live file 2026-12-10; this
+  line previously claimed otherwise. Consistent with the "needs verification" note below on the underlying
+  4.9★/347+ stats: don't add `aggregateRating` schema until there's a real, sourced rating to point to —
+  inventing one would be a structured-data integrity problem, not a fix)
 - FAQPage schema (5 key questions, matching the visible accordion exactly)
 - WebSite schema (its `SearchAction` was removed in 2026-09: the site has no `/search` route, so a
   SearchAction claiming a sitelinks-search-box capability that would 404 was a real, fixable structured-data
@@ -406,8 +409,9 @@ document.addEventListener('mouseleave', (e) => {
 ### Production Checklist
 - [ ] Integrate proper Consent Management Platform (OneTrust, Cookiebot) — the current banner is a simple
   accept/decline toggle, not a granular CMP
-- [ ] Ensure GA4 only fires after consent is given — GTM still loads and fires unconditionally regardless of
-  the banner's accept/decline choice; the banner UI exists sitewide now but doesn't yet gate the tag itself
+- [ ] Ensure GA4 only fires after consent is given — the `GT-5MCNDKRF` direct Google tag (see §12; there is no
+  GTM on this site) still loads and fires unconditionally regardless of the banner's accept/decline choice;
+  the banner UI exists sitewide now but doesn't yet gate the tag itself
 - [ ] Implement server-side consent logging
 - [ ] Annual DPIA review
 - [ ] Privacy Policy review with qualified solicitor
@@ -434,21 +438,57 @@ document.addEventListener('mouseleave', (e) => {
 
 ## 12. Analytics & Tracking Setup
 
-### Tag management ✓
-Google Tag Manager (container `GTM-ML5MZDK3`) is installed sitewide — the loader snippet in every page's `<head>` plus the `<noscript>` iframe immediately after `<body>`. All tag config (GA4, Google Ads conversion tag, triggers) lives in the GTM container itself, not in this repo. GTM does not expose a global `gtag()` — pages must never call `gtag(...)` directly.
+### Tag management — CORRECTED 2026-12-19, this section was previously wrong
+**This section used to claim Google Tag Manager (`GTM-ML5MZDK3`) is installed sitewide. That is false, full
+stop** — not "false except for 6 Properfy pages" as a 2026-12-10 partial check first found. The 2026-12-19
+full-site SEO audit ran an exhaustive search of all 1,057 HTML files for the GTM loader script
+(`googletagmanager.com/gtm.js?id=GTM-...`) and its `<noscript>` iframe, under any container ID, and found
+**zero matches anywhere in the repo** — including representative samples from every page family: the old
+`css/main.css` template (`pages/services.html` confirmed clean), location pages, combo pages, blog posts,
+even `404.html`. There is no GTM container on this site. Whatever earlier work installed it or documented it
+as installed either never shipped or was removed without this file being updated — don't trust any older
+reference to it (PR descriptions, commit messages) without re-verifying.
+
+What's actually installed, confirmed universal across every page family above: Google's direct unified tag
+loader, `<script async src="https://www.googletagmanager.com/gtag/js?id=GT-5MCNDKRF">` plus the standard
+inline bootstrap (`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date()); gtag('config', 'GT-5MCNDKRF');`). The `GT-` prefix (not `G-`/GA4-property or
+`GTM-`/tag-manager) is Google's newer linked tag container — it can fan out to a linked GA4 property and
+linked Google Ads account without GTM, but what's actually linked to it lives on Google's own dashboards
+(tagmanager.google.com / Google Ads / Analytics) and isn't visible from this repo. Unlike real GTM, this
+snippet **does** expose a real, working global `window.gtag()` — `js/rhb-flow.js` and `js/rhb-valuation.js`
+both call it directly (`gtag('event','conversion',{send_to:'AW-18112548315/...'})` and
+`gtag('event','generate_lead',...)`), hardcoded, independent of any tag-manager layer, confirmed firing
+correctly in Playwright. So the old instruction "never call gtag(...) directly, GTM doesn't expose it" no
+longer applies anywhere on this site — there's nothing for it to have ever applied to.
+
+**Separately confirmed, critical, not yet fixed**: a full-codebase search for `fbq(`, `connect.facebook.net`,
+`ttq.`, `analytics.tiktok.com` returns zero matches anywhere. No Meta Pixel, no TikTok Pixel, sitewide. If
+Meta/TikTok campaigns are running, they have had no conversion signal and no retargeting base-pixel audience
+since launch. Needs the real Pixel IDs from the business's own Meta/TikTok Events Manager dashboards — not
+something to invent. See `seo-audit-progress.md` for the full per-page audit trail and what's been fixed vs.
+flagged so far.
 
 ### Events pushed from page JS
 ```js
-// Enquiry form success handler (homepage + every locations/*.html copy)
+// Enquiry form success handler (homepage + every locations/*.html copy, combo pages, situation pages)
 window.dataLayer.push({ event: 'generate_lead', event_category: 'Lead' });
 ```
-`generate_lead` is the GA4-recommended event name and is what the Google Ads "Submit lead form" conversion action is wired to in GTM — keep this name in sync with the GTM trigger if either side changes.
+`generate_lead` is the GA4-recommended event name. There is no GTM trigger it's "wired to" (see above) — if a
+Google Ads "Submit lead form" conversion action exists, it would need to read this straight out of
+`window.dataLayer`/GA4, or via the same kind of hardcoded `gtag('event','conversion',...)` call already used
+in `js/rhb-flow.js` and `js/rhb-valuation.js`. Keep the event name in sync with whatever actually consumes it.
 
-### Still to instrument (not yet in page JS)
-- [ ] phone_click (tel: link clicks)
-- [ ] whatsapp_click (wa.me link clicks)
-- [ ] scroll_depth (50%/75%/100%)
-- [ ] form_start (on first field focus)
+### Still to instrument (status as of the 2026-12-19 per-page SEO audit)
+- [x] phone_click / whatsapp_click — **done sitewide**. The 6 Properfy-family pages got their own delegated
+      dataLayer-push listeners (each has its own JS file). Every other page (hub/company pages, situation
+      pages, all 128 location pages, all 896 combo pages, blog posts — 1,049 of 1,057 files) shares one file,
+      `js/menu-toggle.js`, so a single delegated listener added there on 2026-12-19 (while auditing
+      `pages/services.html`) covers all of them at once — verified via Playwright on 5 pages spanning
+      different families (hub page, 2 location-page shapes, a situation page, a blog post), all firing
+      correctly with zero unexpected errors. No per-page or per-family repeat of this fix is needed.
+- [ ] scroll_depth (50%/75%/100%) — not yet instrumented anywhere
+- [ ] form_start (on first field focus) — not yet instrumented anywhere
 
 ### Google Ads Conversion Tracking
 - `generate_lead`: primary conversion, confirm it shows "Recording" (not "Unverified") in the Ads UI
