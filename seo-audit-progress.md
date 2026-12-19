@@ -54,9 +54,9 @@ own real audit and its own PDF, exactly as asked.
 - [x] pages/complaints.html — audited 2026-12-19, see Log (clean — 0 fixes needed, already correct)
 
 ### Situation pages (7)
-- [ ] pages/repossession.html (openingHoursSpecification already fixed 2026-12-19 — not yet otherwise audited)
-- [ ] pages/probate.html (same note)
-- [ ] pages/landlords.html (same note)
+- [x] pages/repossession.html — audited 2026-12-19, see Log (fixed a 3-char truncated og/twitter description, stale date/sitemap)
+- [ ] pages/probate.html (openingHoursSpecification already fixed 2026-12-19 — not yet otherwise audited)
+- [ ] pages/landlords.html (openingHoursSpecification + og/twitter-description truncation already fixed 2026-12-19 — not yet otherwise audited)
 - [ ] pages/debt.html (openingHoursSpecification + truncated-description bug already fixed 2026-12-19 — not yet otherwise audited)
 - [ ] pages/urgent-sale.html (openingHoursSpecification already fixed 2026-12-19 — not yet otherwise audited)
 - [ ] pages/divorce.html (openingHoursSpecification + truncated-description bug already fixed 2026-12-19 — not yet otherwise audited)
@@ -385,6 +385,16 @@ CTA, tracking). Full writeup: seo-changelog-complaints.pdf (sent to user).
 **The old-template hub/company family (12 pages) is now fully audited**: services, how-it-works, about,
 contact, faq, locations, blog, auctions, privacy, terms, cookies, complaints all done. Moving to the 7
 situation pages next.
+
+### 2026-12-19 — pages/repossession.html
+First situation page audited. 2 findings, both applied: (1) og:description/twitter:description truncated by
+just 3 characters ("...1698 no" vs "...1698 now.") — checked the other situation pages for the same
+signature and found it on pages/landlords.html too ("...1698 t" vs "...1698 today."), fixed both; (2) stale
+"Last updated" line (7 October 2026) and sitemap lastmod (2026-09-07) — this page's CTA was always a
+working on-page anchor, so it was never touched by the dead-CTA-anchor sweep's date bump; fixed both to
+today. Everything else clean: FAQPage's 2 answers verified as exact matches, openingHoursSpecification
+already present, og/twitter title already correct (not affected by the legal-pages' brand-duplication bug).
+Full writeup: seo-changelog-repossession.pdf (sent to user).
 
 **Note for the 5 blog posts + 404.html**: all already have
 the dead-CTA-anchor fix and a corrected Last-updated date/sitemap lastmod (blog posts also got dateModified
