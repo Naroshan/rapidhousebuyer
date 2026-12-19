@@ -41,7 +41,7 @@ own real audit and its own PDF, exactly as asked.
 
 ### Old-template hub/company pages (12)
 - [x] pages/services.html — audited 2026-12-19, see Log (source of 2 sitewide fixes: dead CTA anchor, tel/wa.me tracking)
-- [ ] pages/how-it-works.html (dead CTA anchor + Last-updated date already fixed 2026-12-19 — skip re-doing those)
+- [x] pages/how-it-works.html — audited 2026-12-19, see Log
 - [ ] pages/about.html (same note — dead CTA anchor + Last-updated date already fixed 2026-12-19)
 - [ ] pages/contact.html (same note — dead CTA anchor + Last-updated date already fixed 2026-12-19)
 - [ ] pages/faq.html (same note — dead CTA anchor + Last-updated date already fixed 2026-12-19)
@@ -240,7 +240,17 @@ This page's own fix: stale "Last updated"/sitemap lastmod (both dated 7 Septembe
 30 commit) corrected to today, same as the other 17 pages touched by the CTA sweep. Full writeup (including
 both sitewide findings in detail): seo-changelog-services.pdf (sent to user).
 
-**Note for the remaining 11 old-template hub/company pages + 5 blog posts + 404.html**: all 17 already have
+### 2026-12-19 — pages/how-it-works.html
+The best-built page in this family so far: complete schema (FAQPage, HowTo, BreadcrumbList, LocalBusiness,
+all well-formed, matching visible content), complete OG/Twitter tags, correct "value my house uk" keyword
+targeting via its own dedicated H2 section. 1 small finding, applied: the HowTo JSON-LD's final step claimed
+completion "as fast as 24 hours," while the visible copy more precisely says "as fast as the next working day
+after exchange" — tightened the schema text to match the page's own more accurate wording exactly, since
+that's what a rich result/AI Overview would surface verbatim. Nothing else needed — CTA anchor and freshness
+date were already fixed in the previous unit's sitewide sweep, tracking already covered via menu-toggle.js.
+Full writeup: seo-changelog-how-it-works.pdf (sent to user).
+
+**Note for the remaining 10 old-template hub/company pages + 5 blog posts + 404.html**: all already have
 the dead-CTA-anchor fix and a corrected Last-updated date/sitemap lastmod (blog posts also got dateModified
 corrected) applied from this page's audit turn — don't re-do those specific items, just audit everything else
 each one still needs (content, keyword targeting, any page-specific schema gaps). pages/locations.html and
