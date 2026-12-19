@@ -409,8 +409,9 @@ document.addEventListener('mouseleave', (e) => {
 ### Production Checklist
 - [ ] Integrate proper Consent Management Platform (OneTrust, Cookiebot) — the current banner is a simple
   accept/decline toggle, not a granular CMP
-- [ ] Ensure GA4 only fires after consent is given — GTM still loads and fires unconditionally regardless of
-  the banner's accept/decline choice; the banner UI exists sitewide now but doesn't yet gate the tag itself
+- [ ] Ensure GA4 only fires after consent is given — the `GT-5MCNDKRF` direct Google tag (see §12; there is no
+  GTM on this site) still loads and fires unconditionally regardless of the banner's accept/decline choice;
+  the banner UI exists sitewide now but doesn't yet gate the tag itself
 - [ ] Implement server-side consent logging
 - [ ] Annual DPIA review
 - [ ] Privacy Policy review with qualified solicitor
@@ -437,35 +438,55 @@ document.addEventListener('mouseleave', (e) => {
 
 ## 12. Analytics & Tracking Setup
 
-### Tag management ✓ (with a confirmed exception — see below)
-Google Tag Manager (container `GTM-ML5MZDK3`) is installed on every page in the older `css/main.css` template
-family — the loader snippet in every page's `<head>` plus the `<noscript>` iframe immediately after `<body>`.
-All tag config (GA4, Google Ads conversion tag, triggers) lives in the GTM container itself, not in this repo.
-GTM does not expose a global `gtag()` on those pages — they must never call `gtag(...)` directly.
+### Tag management — CORRECTED 2026-12-19, this section was previously wrong
+**This section used to claim Google Tag Manager (`GTM-ML5MZDK3`) is installed sitewide. That is false, full
+stop** — not "false except for 6 Properfy pages" as a 2026-12-10 partial check first found. The 2026-12-19
+full-site SEO audit ran an exhaustive search of all 1,057 HTML files for the GTM loader script
+(`googletagmanager.com/gtm.js?id=GTM-...`) and its `<noscript>` iframe, under any container ID, and found
+**zero matches anywhere in the repo** — including representative samples from every page family: the old
+`css/main.css` template (`pages/services.html` confirmed clean), location pages, combo pages, blog posts,
+even `404.html`. There is no GTM container on this site. Whatever earlier work installed it or documented it
+as installed either never shipped or was removed without this file being updated — don't trust any older
+reference to it (PR descriptions, commit messages) without re-verifying.
 
-**Confirmed exception (2026-12-10 SEO audit, index.html):** the 6 Properfy-family pages (`index.html`,
-`get-started.html`, `valuation.html`, `thank-you.html`, `zh-cn/`, `zh-hk/`) do **not** carry GTM-ML5MZDK3 at
-all — verified by direct search, zero occurrences in `index.html` or `get-started.html`. They carry only the
-direct Google tag (`gtag.js`, ID `GT-5MCNDKRF`). This was previously undocumented and contradicts the
-"installed sitewide" claim above. It matters more than it might otherwise: the homepage's main CTA doesn't
-navigate to `get-started.html`, it opens it in an **iframe modal** (`rhb-site.js`), so any Meta Pixel or TikTok
-Pixel wired to fire via the GTM container (rather than hardcoded directly) won't fire anywhere on this funnel.
-Needs a decision — add GTM to the Properfy family, or confirm gtag.js-only is intentional — plus a live check
-with Meta Pixel Helper / TikTok Pixel Helper before assuming anything is actually broken in practice. Flagged,
-not resolved; see `seo-audit-progress.md` for the full audit trail.
+What's actually installed, confirmed universal across every page family above: Google's direct unified tag
+loader, `<script async src="https://www.googletagmanager.com/gtag/js?id=GT-5MCNDKRF">` plus the standard
+inline bootstrap (`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date()); gtag('config', 'GT-5MCNDKRF');`). The `GT-` prefix (not `G-`/GA4-property or
+`GTM-`/tag-manager) is Google's newer linked tag container — it can fan out to a linked GA4 property and
+linked Google Ads account without GTM, but what's actually linked to it lives on Google's own dashboards
+(tagmanager.google.com / Google Ads / Analytics) and isn't visible from this repo. Unlike real GTM, this
+snippet **does** expose a real, working global `window.gtag()` — `js/rhb-flow.js` and `js/rhb-valuation.js`
+both call it directly (`gtag('event','conversion',{send_to:'AW-18112548315/...'})` and
+`gtag('event','generate_lead',...)`), hardcoded, independent of any tag-manager layer, confirmed firing
+correctly in Playwright. So the old instruction "never call gtag(...) directly, GTM doesn't expose it" no
+longer applies anywhere on this site — there's nothing for it to have ever applied to.
+
+**Separately confirmed, critical, not yet fixed**: a full-codebase search for `fbq(`, `connect.facebook.net`,
+`ttq.`, `analytics.tiktok.com` returns zero matches anywhere. No Meta Pixel, no TikTok Pixel, sitewide. If
+Meta/TikTok campaigns are running, they have had no conversion signal and no retargeting base-pixel audience
+since launch. Needs the real Pixel IDs from the business's own Meta/TikTok Events Manager dashboards — not
+something to invent. See `seo-audit-progress.md` for the full per-page audit trail and what's been fixed vs.
+flagged so far.
 
 ### Events pushed from page JS
 ```js
-// Enquiry form success handler (homepage + every locations/*.html copy)
+// Enquiry form success handler (homepage + every locations/*.html copy, combo pages, situation pages)
 window.dataLayer.push({ event: 'generate_lead', event_category: 'Lead' });
 ```
-`generate_lead` is the GA4-recommended event name and is what the Google Ads "Submit lead form" conversion action is wired to in GTM — keep this name in sync with the GTM trigger if either side changes.
+`generate_lead` is the GA4-recommended event name. There is no GTM trigger it's "wired to" (see above) — if a
+Google Ads "Submit lead form" conversion action exists, it would need to read this straight out of
+`window.dataLayer`/GA4, or via the same kind of hardcoded `gtag('event','conversion',...)` call already used
+in `js/rhb-flow.js` and `js/rhb-valuation.js`. Keep the event name in sync with whatever actually consumes it.
 
-### Still to instrument (not yet in page JS)
-- [ ] phone_click (tel: link clicks)
-- [ ] whatsapp_click (wa.me link clicks)
-- [ ] scroll_depth (50%/75%/100%)
-- [ ] form_start (on first field focus)
+### Still to instrument (status as of the 2026-12-19 per-page SEO audit)
+- [x] phone_click / whatsapp_click — **done** on the 6 Properfy-family pages (`index.html`, `get-started.html`,
+      `valuation.html`, `thank-you.html`, `zh-cn/`, `zh-hk/`) via delegated dataLayer-push listeners added
+      during that audit. **Still not instrumented** on the ~1,051 older-template pages (hub/company pages,
+      situation pages, all location and combo pages, blog posts) — pending as the audit works through them;
+      see `seo-audit-progress.md`.
+- [ ] scroll_depth (50%/75%/100%) — not yet instrumented anywhere
+- [ ] form_start (on first field focus) — not yet instrumented anywhere
 
 ### Google Ads Conversion Tracking
 - `generate_lead`: primary conversion, confirm it shows "Recording" (not "Unverified") in the Ads UI

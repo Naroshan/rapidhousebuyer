@@ -14,7 +14,9 @@ after any gap, rather than trusting in-conversation memory alone.
 generated from two shared Python templates (`gen/generate_combo.py`, `gen/generate.py` /
 `gen/generate_postcodes.py`) with per-location data swapped in; they are not hand-authored individually.
 Within each family, every page shares byte-identical technical SEO and tracking implementation (meta
-boilerplate, schema shape, GTM snippet, canonical logic, form/dataLayer code) — only the location-specific
+boilerplate, schema shape, the direct `GT-5MCNDKRF` Google tag snippet — see the 2026-12-19 GTM correction in
+the Log below, there is no actual GTM container anywhere on this site — canonical logic, form/dataLayer code)
+— only the location-specific
 data (name, price, transport, landmarks) differs. Auditing technical + tracking for these 1,024 pages is
 therefore done ONCE per family at the generator/template level, not as 1,024 separate reports: a fix there
 propagates to every page in the family (via a mechanical regeneration/sweep, verified by occurrence-count
@@ -195,3 +197,26 @@ seo-changelog-zh-hk.pdf (sent to user).
 **The Properfy family (6 pages) is now fully audited**: index.html, get-started.html, valuation.html,
 thank-you.html, zh-cn/index.html, zh-hk/index.html all done. Moving to the 12 old-template hub/company pages
 next.
+
+### 2026-12-19 — SCOPE CORRECTION: the GTM flag carried forward since index.html was understated
+While starting the next page (`pages/services.html`, an old-template-family page), the same GTM absence
+showed up again — but this time on a page from the OTHER template family, not just the 6 Properfy pages this
+had been scoped to so far. That prompted a full, exhaustive re-check: searched all 1,057 HTML files for the
+GTM loader script and its noscript iframe, under any container ID at all, not just GTM-ML5MZDK3. **Zero
+matches anywhere in the entire repository.** There is no GTM container on this site — not on 6 pages, on all
+1,057. CLAUDE.md and seo-strategy.md both previously stated GTM was "installed sitewide" (seo-strategy.md's
+own 2026-12-10 "confirmed exception" note had already caught the Properfy-6 gap but still assumed the other
+~1,051 pages had it) — both were wrong, and both have now been corrected in place with the full, precise
+picture: what's actually universal is Google's direct `gtag.js` loader (ID `GT-5MCNDKRF`), which — unlike real
+GTM — does expose a working `window.gtag()`, already called directly (and working, confirmed in Playwright)
+by `js/rhb-flow.js` and `js/rhb-valuation.js` for the Google Ads conversion event. This **does not** change
+the already-reported critical finding (no Meta/TikTok pixel anywhere, still unfixed, still needs real Pixel
+IDs from the user) — that was independently confirmed by its own full-text search and stands as-is. It
+**does** retire the "add GTM to the Properfy family, or confirm gtag.js-only is intentional" framing from the
+first two audit entries above: there's no sitewide GTM for the Properfy family to be inconsistent with, so
+the real open question is simply whether to install GTM sitewide at all (a bigger, one-time architectural
+decision, not a per-page fix) or to keep relying on the direct `gtag.js`/hardcoded-event-call pattern already
+in place everywhere. Not acting on this without the user's steer — flagged clearly in chat. Every subsequent
+page audit in this loop should stop re-flagging "GTM absent, carries forward" as if it's still an open
+per-page check — it's now a settled, sitewide, documented fact; only the Meta/TikTok pixel gap and the
+Google-Ads-conversion-event-scope question remain open per-page/sitewide decisions.
