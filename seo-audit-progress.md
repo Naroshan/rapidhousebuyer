@@ -48,10 +48,10 @@ own real audit and its own PDF, exactly as asked.
 - [x] pages/locations.html — audited 2026-12-19, see Log (fixed a factually wrong "32 London boroughs" claim repeated in 5 places; actual count is 60)
 - [x] pages/blog.html — audited 2026-12-19, see Log (fixed another mid-word-truncated meta description, same bug class as pages/about.html)
 - [x] pages/auctions.html — audited 2026-12-19, see Log (worked in the real "modern method of auction" keyword, 2,400 searches/mo)
-- [ ] pages/privacy.html (dead CTA anchor + Last-updated date + openingHoursSpecification + truncated-description bug already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
-- [ ] pages/terms.html (dead CTA anchor + Last-updated date + openingHoursSpecification already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
-- [ ] pages/cookies.html (dead CTA anchor + Last-updated date + openingHoursSpecification already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
-- [ ] pages/complaints.html (dead CTA anchor + Last-updated date + openingHoursSpecification + truncated-description bug already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
+- [x] pages/privacy.html — audited 2026-12-19, see Log (fixed duplicated-brand og/twitter title; this turned out to be a sitewide fix across all 4 legal pages)
+- [ ] pages/terms.html (dead CTA anchor + Last-updated date + openingHoursSpecification + og/twitter-title dedup already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
+- [ ] pages/cookies.html (dead CTA anchor + Last-updated date + openingHoursSpecification + og/twitter-title dedup already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
+- [ ] pages/complaints.html (dead CTA anchor + Last-updated date + openingHoursSpecification + truncated-description bug + og/twitter-title dedup already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
 
 ### Situation pages (7)
 - [ ] pages/repossession.html (openingHoursSpecification already fixed 2026-12-19 — not yet otherwise audited)
@@ -340,6 +340,15 @@ verified "modern method of auction" keyword (2,400 searches/month via Semrush, c
 being directly on-topic; worked naturally into the hero sub-paragraph rather than as a bolted-on headline;
 (2) meta/og/twitter description was a complete, correct sentence but at 169 characters, a little past the
 practical display limit — trimmed to 147. Full writeup: seo-changelog-auctions.pdf (sent to user).
+
+### 2026-12-19 — pages/privacy.html
+1 finding, which turned out to be sitewide across all 4 legal pages: og:title/twitter:title duplicated the brand
+name ("Privacy Policy | Rapid House Buyer | Rapid House Buyer"), the same defect already fixed on
+pages/contact.html. Checked the rest of this family and found it on pages/terms.html, pages/cookies.html,
+and pages/complaints.html too — fixed all 4 to mirror their real &lt;title&gt; tags. Everything else on
+pages/privacy.html itself is clean: real, verifiable legal facts (no fabricated ICO number), description already
+fixed by the earlier truncation sweep, schema/CTA/tracking all already covered. Full writeup:
+seo-changelog-privacy.pdf (sent to user).
 
 **Note for the remaining 6 old-template hub/company pages + 5 blog posts + 404.html**: all already have
 the dead-CTA-anchor fix and a corrected Last-updated date/sitemap lastmod (blog posts also got dateModified
