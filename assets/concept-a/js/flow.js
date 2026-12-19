@@ -1,0 +1,529 @@
+/* Rapid House Buyer — "Concept A: Clear Street" valuation → cash offer flow.
+   Vanilla ES5, no dependencies. Drives #ca-flow-stage on get-started.html. */
+(function (w, d) {
+	'use strict';
+
+	var stage = d.querySelector('[data-ca-flow-stage]');
+	if (!stage) return;
+	var progressBar = d.querySelector('[data-ca-flow-progress] span');
+
+	/* Pricing mirrors js/rhb-valuation.js's BASE_VALUES/BEDROOM_MULT/CONDITION_MULT/
+	   OFFER_PERCENT/roundOfferDown exactly (same real figures, same rounding rule) —
+	   duplicated rather than shared, because rhb-valuation.js is a self-contained
+	   IIFE that binds to its own [data-stage] element on valuation.html; loading it
+	   here too would double-bind this page's wizard to the same selector. Keep the
+	   two tables in sync if the pricing model is ever retuned. Tenure isn't asked
+	   for in this flow's step 2, so it's left out of this copy (assumed Freehold). */
+	var BASE_VALUES = {
+		'Detached house': 650000,
+		'Semi-detached house': 480000,
+		'Terraced house': 420000,
+		'Flat / Apartment': 380000,
+		'Bungalow': 500000,
+		'Maisonette': 360000
+	};
+	var BEDROOM_MULT = {
+		'Studio': 0.55, '1 bedroom': 0.7, '2 bedrooms': 0.9,
+		'3 bedrooms': 1.0, '4 bedrooms': 1.25, '5+ bedrooms': 1.55
+	};
+	var CONDITION_MULT = {
+		'Excellent — recently renovated': 1.08,
+		'Good — well maintained': 1.0,
+		'Fair — some work needed': 0.92,
+		'Poor — significant work needed': 0.82
+	};
+	var OFFER_PERCENT = 0.75;
+	function round(n) { return Math.round(n / 1000) * 1000; }
+	function roundOfferDown(n) { return Math.floor(n / 1000) * 1000; }
+	function money(n) { return '£' + Math.round(n).toLocaleString('en-GB'); }
+	function valuate(type, bedrooms, condition) {
+		var base = BASE_VALUES[type] || 420000;
+		var bedMult = BEDROOM_MULT[bedrooms] || 1.0;
+		var condMult = CONDITION_MULT[condition] || 1.0;
+		return round(base * bedMult * condMult);
+	}
+	function estimateFees(estimate) {
+		/* Estate agent ~1.5% + VAT, plus ~£1,500 legal — an estimate, labelled as such. */
+		var agent = estimate * 0.015 * 1.2;
+		return Math.round((agent + 1500) / 100) * 100;
+	}
+
+	var FORM_ENDPOINT = 'https://formspree.io/f/mwvjqywq';
+	var CONTACT = {
+		phone: '020 7199 1698', phoneHref: '+442071991698',
+		whatsapp: 'https://wa.me/447757137797', wechat: '07757137797'
+	};
+
+	var POSTCODE_RE = /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i;
+	var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+	var SITUATIONS = [
+		{ id: 'repossession', label: 'Facing repossession' },
+		{ id: 'debt', label: 'Dealing with debt' },
+		{ id: 'probate', label: 'Inherited property (probate)' },
+		{ id: 'divorce', label: 'Separating or divorcing' },
+		{ id: 'relocation', label: 'Relocating' },
+		{ id: 'landlords', label: 'Landlord selling up' },
+		{ id: 'urgent-sale', label: 'Need to sell fast' },
+		{ id: 'other', label: 'Something else' }
+	];
+	var TYPES = ['Detached house', 'Semi-detached house', 'Terraced house', 'Flat / Apartment', 'Bungalow', 'Maisonette'];
+	var BEDROOMS = ['Studio', '1 bedroom', '2 bedrooms', '3 bedrooms', '4 bedrooms', '5+ bedrooms'];
+	var CONDITIONS = ['Excellent — recently renovated', 'Good — well maintained', 'Fair — some work needed', 'Poor — significant work needed'];
+
+	function esc(s) {
+		return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+			return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+		});
+	}
+	function options(list, placeholder) {
+		var html = placeholder ? '<option value="">' + esc(placeholder) + '</option>' : '';
+		list.forEach(function (v) { html += '<option value="' + esc(v) + '">' + esc(v) + '</option>'; });
+		return html;
+	}
+	function track(event, extra) {
+		w.rhbTrack ? w.rhbTrack(event, extra) : (function () {
+			w.dataLayer = w.dataLayer || [];
+			extra = extra || {}; extra.event = event; w.dataLayer.push(extra);
+		})();
+	}
+
+	var params = new URLSearchParams(w.location.search);
+	var state = {
+		step: 1,
+		postcode: (params.get('postcode') || '').trim().toUpperCase(),
+		intent: params.get('intent') || 'cash-offer',
+		type: '', bedrooms: '', condition: '', situation: '',
+		estimate: 0, fees: 0, offer: 0,
+		firstName: '', mobile: '', email: ''
+	};
+	if (POSTCODE_RE.test(state.postcode)) state.step = 2;
+
+	function setProgress() {
+		if (!progressBar) return;
+		progressBar.style.width = Math.round((Math.min(state.step, 6) / 6) * 100) + '%';
+	}
+
+	function focusFirst() {
+		var el = stage.querySelector('input, select, button');
+		if (el) el.focus();
+	}
+
+	function submitLead(payload, subject) {
+		var fd = new FormData();
+		Object.keys(payload).forEach(function (k) { fd.append(k, payload[k] == null ? '' : payload[k]); });
+		fd.append('_subject', subject);
+		fd.append('source', 'Concept A — get-started.html');
+		return fetch(FORM_ENDPOINT, { method: 'POST', body: fd, headers: { Accept: 'application/json' } })
+			.then(function (res) { return res.ok; })
+			.catch(function () { return false; });
+	}
+
+	function render() {
+		setProgress();
+		if (state.step === 1) renderPostcodeStep();
+		else if (state.step === 2) renderDetailsStep();
+		else if (state.step === 3) renderValuationStep();
+		else if (state.step === 4) renderContactStep();
+		else if (state.step === 5) renderOfferStep();
+		else if (state.step === 6) renderConfirmationStep();
+		focusFirst();
+	}
+
+	/* ── Step 1: postcode fallback (normally arrives pre-filled from the homepage hero) ── */
+	function renderPostcodeStep() {
+		stage.innerHTML =
+			'<p class="ca-eyebrow">Step 1 of 5</p>' +
+			'<h1>What\u2019s your postcode?</h1>' +
+			'<p class="ca-flow-help">We\u2019ll use recent sales nearby to work out a free estimate.</p>' +
+			'<div class="ca-field"><label for="fp-postcode">Postcode</label>' +
+			'<input type="text" id="fp-postcode" placeholder="e.g. SE1 9SG" autocomplete="postal-code">' +
+			'<p class="ca-field-error" hidden></p></div>' +
+			'<div class="ca-flow-actions"><button type="button" class="btn btn-primary btn-lg" data-next>Continue</button></div>';
+
+		stage.querySelector('[data-next]').addEventListener('click', function () {
+			var input = stage.querySelector('#fp-postcode');
+			var errorEl = stage.querySelector('.ca-field-error');
+			var val = input.value.trim();
+			if (!POSTCODE_RE.test(val)) {
+				errorEl.textContent = 'Please enter a valid UK postcode.';
+				errorEl.hidden = false;
+				input.setAttribute('aria-invalid', 'true');
+				input.focus();
+				return;
+			}
+			state.postcode = val.toUpperCase();
+			track('postcode_submitted', { source_page: 'get-started' });
+			state.step = 2;
+			render();
+		});
+	}
+
+	/* ── Step 2: property details + situation ──────────────────────────────── */
+	function renderDetailsStep() {
+		stage.innerHTML =
+			'<p class="ca-eyebrow">Step 2 of 5 &middot; ' + esc(state.postcode) + '</p>' +
+			'<h1>Tell us about your home</h1>' +
+			'<div class="ca-field"><label for="d-type">Property type</label><select id="d-type">' + options(TYPES, 'Select type') + '</select></div>' +
+			'<div class="ca-fields-2col">' +
+			'<div class="ca-field"><label for="d-beds">Bedrooms</label><select id="d-beds">' + options(BEDROOMS, 'Select') + '</select></div>' +
+			'<div class="ca-field"><label for="d-cond">Condition</label><select id="d-cond">' + options(CONDITIONS, 'Select') + '</select></div>' +
+			'</div>' +
+			'<div class="ca-field"><label>What\u2019s prompting the sale? <span style="font-weight:500;color:var(--text-muted)">(optional)</span></label>' +
+			'<div class="ca-pill-group" role="group" aria-label="Situation">' +
+			SITUATIONS.map(function (s) { return '<button type="button" data-situation="' + s.id + '" aria-pressed="false">' + esc(s.label) + '</button>'; }).join('') +
+			'</div></div>' +
+			'<p class="ca-field-error" data-form-error hidden></p>' +
+			'<div class="ca-flow-actions"><button type="button" class="btn btn-primary btn-lg" data-next>Show my valuation</button></div>';
+
+		stage.querySelectorAll('[data-situation]').forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				var already = btn.getAttribute('aria-pressed') === 'true';
+				stage.querySelectorAll('[data-situation]').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+				btn.setAttribute('aria-pressed', already ? 'false' : 'true');
+				state.situation = already ? '' : btn.getAttribute('data-situation');
+			});
+		});
+
+		stage.querySelector('[data-next]').addEventListener('click', function () {
+			var type = stage.querySelector('#d-type').value;
+			var beds = stage.querySelector('#d-beds').value;
+			var cond = stage.querySelector('#d-cond').value;
+			var errorEl = stage.querySelector('[data-form-error]');
+			if (!type || !beds || !cond) {
+				errorEl.textContent = 'Please answer all three questions so we can give you an accurate estimate.';
+				errorEl.hidden = false;
+				return;
+			}
+			state.type = type; state.bedrooms = beds; state.condition = cond;
+			state.estimate = valuate(type, beds, cond);
+			state.fees = estimateFees(state.estimate);
+			state.step = 3;
+			render();
+		});
+	}
+
+	/* ── Step 3: valuation result (no contact details collected yet) ──────── */
+	function renderValuationStep() {
+		track('valuation_viewed', { source_page: 'get-started', postcode: state.postcode });
+		stage.innerHTML =
+			'<p class="ca-eyebrow">Step 3 of 5 &middot; ' + esc(state.postcode) + '</p>' +
+			'<h1>Your home is worth around</h1>' +
+			'<p class="ca-value-figure">' + money(state.estimate) + '</p>' +
+			'<p>Based on recent sales near ' + esc(state.postcode) + '. Want to know what we\u2019d pay, today, in cash?</p>' +
+			'<div class="ca-flow-actions">' +
+			'<button type="button" class="btn btn-primary btn-lg" data-reveal-offer>Fancy finding out what we\u2019d offer you?</button>' +
+			'<p class="ca-flow-help" style="text-align:center;margin:-.5rem 0 0">Takes 10 seconds. No obligation.</p>' +
+			'<button type="button" class="link-muted" data-email-toggle style="margin:.4rem auto 0">Not now, email me my valuation</button>' +
+			'</div>' +
+			'<div data-email-wrap hidden style="margin-top:1.25rem;border-top:1px solid var(--border);padding-top:1.25rem">' +
+			'<div class="ca-field"><label for="ev-email">Email address</label><input type="email" id="ev-email" autocomplete="email"></div>' +
+			'<p class="ca-field-error" data-email-error hidden></p>' +
+			'<button type="button" class="btn btn-outline btn-block" data-send-email>Email me my valuation</button>' +
+			'</div>';
+
+		stage.querySelector('[data-reveal-offer]').addEventListener('click', function () {
+			state.step = 4;
+			render();
+		});
+		stage.querySelector('[data-email-toggle]').addEventListener('click', function () {
+			var wrap = stage.querySelector('[data-email-wrap]');
+			wrap.hidden = !wrap.hidden;
+			if (!wrap.hidden) wrap.querySelector('input').focus();
+		});
+		stage.querySelector('[data-send-email]').addEventListener('click', function () {
+			var input = stage.querySelector('#ev-email');
+			var errorEl = stage.querySelector('[data-email-error]');
+			var val = input.value.trim();
+			if (!EMAIL_RE.test(val)) {
+				errorEl.textContent = 'Please enter a valid email address.';
+				errorEl.hidden = false;
+				input.focus();
+				return;
+			}
+			var btn = stage.querySelector('[data-send-email]');
+			btn.disabled = true; btn.textContent = 'Sending…';
+			submitLead({
+				postcode: state.postcode, type: state.type, bedrooms: state.bedrooms,
+				condition: state.condition, situation: state.situation,
+				estimate: state.estimate, email: val
+			}, 'Valuation emailed — Rapid House Buyer (' + state.postcode + ')').then(function (ok) {
+				var wrap = stage.querySelector('[data-email-wrap]');
+				if (ok) {
+					wrap.innerHTML = '<p style="color:var(--teal);font-weight:700;margin:0">Check your inbox — we\u2019ve sent your valuation to ' + esc(val) + '.</p>';
+				} else {
+					btn.disabled = false; btn.textContent = 'Email me my valuation';
+					errorEl.textContent = 'Something went wrong. Please call us on ' + CONTACT.phone + ' instead.';
+					errorEl.hidden = false;
+				}
+			});
+		});
+	}
+
+	/* ── Step 4: contact details (collected before any offer figure is shown) ── */
+	function renderContactStep() {
+		stage.innerHTML =
+			'<p class="ca-eyebrow">Step 4 of 5</p>' +
+			'<h1>Where should we send your offer?</h1>' +
+			'<p class="ca-flow-help">Your estimated value: <strong style="color:var(--teal)">' + money(state.estimate) + '</strong></p>' +
+			'<div class="ca-field"><label for="c-name">First name</label><input type="text" id="c-name" autocomplete="given-name"></div>' +
+			'<div class="ca-field"><label for="c-mobile">Mobile</label><input type="tel" id="c-mobile" autocomplete="tel" inputmode="tel"></div>' +
+			'<div class="ca-field"><label for="c-email">Email</label><input type="email" id="c-email" autocomplete="email"></div>' +
+			'<p class="ca-field-error" data-form-error hidden></p>' +
+			'<div class="ca-flow-actions"><button type="button" class="btn btn-primary btn-lg" data-next>Send me my offer</button></div>';
+
+		stage.querySelector('[data-next]').addEventListener('click', function () {
+			var name = stage.querySelector('#c-name').value.trim();
+			var mobile = stage.querySelector('#c-mobile').value.trim();
+			var email = stage.querySelector('#c-email').value.trim();
+			var errorEl = stage.querySelector('[data-form-error]');
+			stage.querySelectorAll('[aria-invalid]').forEach(function (x) { x.removeAttribute('aria-invalid'); });
+			var problems = [];
+			if (!name) { problems.push('name'); stage.querySelector('#c-name').setAttribute('aria-invalid', 'true'); }
+			if (mobile.replace(/\D/g, '').length < 10) { problems.push('mobile number'); stage.querySelector('#c-mobile').setAttribute('aria-invalid', 'true'); }
+			if (!EMAIL_RE.test(email)) { problems.push('email'); stage.querySelector('#c-email').setAttribute('aria-invalid', 'true'); }
+			if (problems.length) {
+				errorEl.textContent = 'Please check your ' + problems.join(', ') + '.';
+				errorEl.hidden = false;
+				return;
+			}
+			state.firstName = name; state.mobile = mobile; state.email = email;
+			state.offer = roundOfferDown(state.estimate * OFFER_PERCENT);
+			submitLead({
+				name: name, mobile: mobile, email: email, postcode: state.postcode,
+				type: state.type, bedrooms: state.bedrooms, condition: state.condition,
+				situation: state.situation, estimate: state.estimate, offer_shown_to_customer: money(state.offer)
+			}, 'New cash offer enquiry — Rapid House Buyer (' + state.postcode + ')');
+			track('offer_viewed', { source_page: 'get-started', postcode: state.postcode });
+			state.step = 5;
+			render();
+		});
+	}
+
+	/* ── Step 5: instant cash offer ────────────────────────────────────────── */
+	function renderOfferStep() {
+		stage.innerHTML =
+			'<p class="ca-eyebrow">Step 5 of 5</p>' +
+			'<h1>Your guaranteed cash offer</h1>' +
+			'<p class="ca-offer-figure">' + money(state.offer) + '</p>' +
+			'<ul class="ca-breakdown">' +
+			'<li><span class="label">Estimated market value</span><span>' + money(state.estimate) + '</span></li>' +
+			'<li><span class="label">Fees and costs you avoid (est.)</span><span>~' + money(state.fees) + '</span></li>' +
+			'<li class="total"><span class="label">Our cash offer</span><span>' + money(state.offer) + '</span></li>' +
+			'</ul>' +
+			'<p>Completion on a date you choose.</p>' +
+			'<div class="ca-flow-actions">' +
+			'<button type="button" class="btn btn-primary btn-lg" data-accept>Accept and book my survey</button>' +
+			'<p class="ca-flow-help" style="text-align:center;margin:-.5rem 0 0">Not binding until you sign. Final figure confirmed after a free survey.</p>' +
+			'<button type="button" class="btn btn-outline btn-lg" data-talk>Talk it through with us first</button>' +
+			'<a class="link-muted" style="text-align:center" href="/pages/auctions">Prefer to try auction? See how it works</a>' +
+			'</div>' +
+			'<p class="ca-honesty-line">Cash buyers typically pay 75–85% of market value. In return you get speed, certainty and no fees.</p>';
+
+		stage.querySelector('[data-accept]').addEventListener('click', function () {
+			track('offer_accepted', { source_page: 'get-started', postcode: state.postcode, offer: state.offer });
+			state.step = 6;
+			render();
+		});
+		stage.querySelector('[data-talk]').addEventListener('click', function () {
+			openCallbackPopup(true);
+		});
+
+		armOfferScreenTriggers();
+	}
+
+	/* ── Step 6: survey booking confirmation ───────────────────────────────── */
+	function renderConfirmationStep() {
+		var tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+		stage.innerHTML =
+			'<p class="ca-eyebrow">Almost there</p>' +
+			'<h1>Book your free survey</h1>' +
+			'<p>We\u2019ll call to confirm within the hour.</p>' +
+			'<div class="ca-field"><label for="s-date">Preferred survey date</label><input type="date" id="s-date" min="' + tomorrow + '"></div>' +
+			'<div class="ca-field"><label for="s-time">Preferred time</label><select id="s-time">' +
+			options(['Morning (9am\u201312pm)', 'Afternoon (12pm\u20134pm)', 'Evening (4pm\u20137pm)']) +
+			'</select></div>' +
+			'<p class="ca-field-error" data-form-error hidden></p>' +
+			'<div class="ca-flow-actions"><button type="button" class="btn btn-primary btn-lg" data-book>Confirm survey time</button></div>';
+
+		stage.querySelector('[data-book]').addEventListener('click', function () {
+			var dateVal = stage.querySelector('#s-date').value;
+			var timeVal = stage.querySelector('#s-time').value;
+			var errorEl = stage.querySelector('[data-form-error]');
+			if (!dateVal) {
+				errorEl.textContent = 'Please choose a date for your survey.';
+				errorEl.hidden = false;
+				return;
+			}
+			var btn = stage.querySelector('[data-book]');
+			btn.disabled = true; btn.textContent = 'Booking…';
+			submitLead({
+				name: state.firstName, mobile: state.mobile, email: state.email,
+				postcode: state.postcode, estimate: state.estimate, offer_accepted: money(state.offer),
+				survey_date: dateVal, survey_time: timeVal
+			}, 'Survey booking confirmed — Rapid House Buyer (' + state.postcode + ')').then(function (ok) {
+				if (ok) {
+					track('survey_booked', { source_page: 'get-started', postcode: state.postcode });
+					stage.innerHTML =
+						'<p class="ca-eyebrow">Thank you</p>' +
+						'<h1>Your survey is booked</h1>' +
+						'<p>We\u2019ll call to confirm within the hour. In the meantime, you can reach us any time:</p>' +
+						'<div class="ca-flow-actions">' +
+						'<a class="btn btn-outline btn-lg" href="tel:' + CONTACT.phoneHref + '" data-track="call_clicked">Call ' + CONTACT.phone + '</a>' +
+						'<a class="btn btn-outline btn-lg" href="' + CONTACT.whatsapp + '" target="_blank" rel="noopener" data-track="whatsapp_clicked">WhatsApp us</a>' +
+						'</div>';
+				} else {
+					btn.disabled = false; btn.textContent = 'Confirm survey time';
+					errorEl.textContent = 'Something went wrong. Please call us on ' + CONTACT.phone + ' to confirm instead.';
+					errorEl.hidden = false;
+				}
+			});
+		});
+	}
+
+	/* ── Call-back popup (offer screen only — section 5 of the Concept A brief) ── */
+	var CB_KEY = 'rhb.ca.offer.callback.v1';
+	var popup = d.getElementById('ca-callback-popup');
+	var cbTriggersArmed = false;
+	var lastFocused = null;
+
+	function cbAlreadyOffered() {
+		try { return sessionStorage.getItem(CB_KEY) === '1'; } catch (e) { return false; }
+	}
+	function cbMarkOffered() {
+		try { sessionStorage.setItem(CB_KEY, '1'); } catch (e) {}
+	}
+	function ukNow() {
+		var parts, hour = 12, weekday = 'Mon';
+		try {
+			parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: 'numeric', hour12: false, weekday: 'short' }).formatToParts(new Date());
+			parts.forEach(function (p) { if (p.type === 'hour') hour = parseInt(p.value, 10); if (p.type === 'weekday') weekday = p.value; });
+		} catch (e) {}
+		return { hour: hour, weekday: weekday };
+	}
+	function isOpeningHours() {
+		var t = ukNow();
+		var weekdayOk = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(t.weekday) !== -1;
+		return weekdayOk && t.hour >= 8 && t.hour < 20;
+	}
+
+	function openCallbackPopup(manual) {
+		if (!popup) return;
+		if (!manual && (cbAlreadyOffered() || state.step !== 5)) return;
+		if (!popup.hidden) return;
+		cbMarkOffered();
+		lastFocused = d.activeElement;
+
+		var intro = popup.querySelector('[data-cb-intro]');
+		var whenWrap = popup.querySelector('[data-cb-when-wrap]');
+		var timeWrap = popup.querySelector('[data-cb-time-wrap]');
+		if (isOpeningHours()) {
+			intro.textContent = 'A property specialist will call you within 5 minutes. No pressure, no hard sell.';
+			whenWrap.hidden = false;
+			timeWrap.hidden = true;
+		} else {
+			intro.textContent = 'We\u2019ll call you first thing tomorrow. No pressure, no hard sell.';
+			whenWrap.hidden = true;
+			timeWrap.hidden = false;
+		}
+		var mobileField = popup.querySelector('#cb-mobile');
+		if (mobileField && state.mobile) mobileField.value = state.mobile;
+		var nameField = popup.querySelector('#cb-name');
+		if (nameField && state.firstName) nameField.value = state.firstName;
+
+		popup.hidden = false;
+		w.requestAnimationFrame(function () {
+			popup.classList.add('is-visible');
+			var first = popup.querySelector('input');
+			if (first) w.setTimeout(function () { first.focus(); }, 200);
+		});
+	}
+	function closeCallbackPopup() {
+		if (!popup || popup.hidden) return;
+		popup.classList.remove('is-visible');
+		w.setTimeout(function () { popup.hidden = true; if (lastFocused) lastFocused.focus(); }, 200);
+	}
+
+	if (popup) {
+		popup.querySelectorAll('[data-cb-close]').forEach(function (el) {
+			el.addEventListener('click', closeCallbackPopup);
+		});
+		popup.addEventListener('keydown', function (e) {
+			if (e.key === 'Escape') { closeCallbackPopup(); return; }
+			if (e.key !== 'Tab') return;
+			var focusable = popup.querySelectorAll('a[href], button:not([disabled]), input, select');
+			if (!focusable.length) return;
+			var first = focusable[0], last = focusable[focusable.length - 1];
+			if (e.shiftKey && d.activeElement === first) { e.preventDefault(); last.focus(); }
+			else if (!e.shiftKey && d.activeElement === last) { e.preventDefault(); first.focus(); }
+		});
+
+		popup.querySelectorAll('[data-when]').forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				popup.querySelectorAll('[data-when]').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+				btn.setAttribute('aria-pressed', 'true');
+			});
+		});
+
+		var cbForm = popup.querySelector('[data-cb-form]');
+		cbForm.addEventListener('submit', function (e) {
+			e.preventDefault();
+			var name = popup.querySelector('#cb-name').value.trim();
+			var mobile = popup.querySelector('#cb-mobile').value.trim();
+			popup.querySelectorAll('[aria-invalid]').forEach(function (x) { x.removeAttribute('aria-invalid'); });
+			var ok = true;
+			if (!name) { ok = false; popup.querySelector('#cb-name').setAttribute('aria-invalid', 'true'); }
+			if (mobile.replace(/\D/g, '').length < 10) { ok = false; popup.querySelector('#cb-mobile').setAttribute('aria-invalid', 'true'); }
+			if (!ok) return;
+
+			var whenBtn = popup.querySelector('[data-when][aria-pressed="true"]');
+			var when = whenBtn ? whenBtn.getAttribute('data-when') : ('Tomorrow at ' + (popup.querySelector('#cb-time').value || 'a time to be confirmed'));
+
+			var btn = cbForm.querySelector('[type="submit"]');
+			var orig = btn.textContent;
+			btn.disabled = true; btn.textContent = 'Sending…';
+
+			submitLead({
+				name: name, mobile: mobile, when: when, postcode: state.postcode,
+				estimate: state.estimate, offer_shown_to_customer: state.offer ? money(state.offer) : ''
+			}, 'Call-back request — Rapid House Buyer (' + when + ')').then(function (sent) {
+				if (!sent) {
+					btn.disabled = false; btn.textContent = orig;
+					cbForm.insertAdjacentHTML('beforeend', '<p class="ca-field-error">We couldn\u2019t send that just now — please call us on ' + CONTACT.phone + '.</p>');
+					return;
+				}
+				track('callback_requested', { source_page: 'get-started', when: when });
+				var body = popup.querySelector('[data-cb-body]');
+				body.innerHTML =
+					'<h2>Got it, thanks' + (name ? ', ' + esc(name) : '') + '.</h2>' +
+					'<p>A member of our team will call you ' + esc(when.toLowerCase()) + '.</p>' +
+					'<button type="button" class="btn btn-primary btn-lg" data-cb-close>Close</button>';
+				body.querySelector('[data-cb-close]').addEventListener('click', closeCallbackPopup);
+			});
+		});
+	}
+
+	function armOfferScreenTriggers() {
+		if (cbTriggersArmed) return;
+		cbTriggersArmed = true;
+		var isTouch = w.matchMedia && w.matchMedia('(pointer: coarse)').matches;
+
+		if (isTouch) {
+			var idleTimer;
+			var resetIdle = function () {
+				w.clearTimeout(idleTimer);
+				idleTimer = w.setTimeout(function () { openCallbackPopup(false); }, 45000);
+			};
+			['touchstart', 'scroll', 'click', 'input'].forEach(function (evt) {
+				d.addEventListener(evt, resetIdle, { passive: true });
+			});
+			resetIdle();
+		} else {
+			d.addEventListener('mouseout', function (e) {
+				if (!e.relatedTarget && !e.toElement && e.clientY <= 0) openCallbackPopup(false);
+			});
+		}
+	}
+
+	render();
+})(window, document);
