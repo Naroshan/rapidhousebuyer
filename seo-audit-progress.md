@@ -42,7 +42,7 @@ own real audit and its own PDF, exactly as asked.
 ### Old-template hub/company pages (12)
 - [x] pages/services.html — audited 2026-12-19, see Log (source of 2 sitewide fixes: dead CTA anchor, tel/wa.me tracking)
 - [x] pages/how-it-works.html — audited 2026-12-19, see Log
-- [ ] pages/about.html (same note — dead CTA anchor + Last-updated date already fixed 2026-12-19)
+- [x] pages/about.html — audited 2026-12-19, see Log (fixed a visibly broken, mid-sentence-truncated meta description)
 - [ ] pages/contact.html (same note — dead CTA anchor + Last-updated date already fixed 2026-12-19)
 - [ ] pages/faq.html (same note — dead CTA anchor + Last-updated date already fixed 2026-12-19)
 - [ ] pages/locations.html (dead CTA anchor already fixed 2026-12-19; still has NO "Last updated" line at all — a separate, genuine gap, add one when auditing this page properly)
@@ -250,7 +250,16 @@ that's what a rich result/AI Overview would surface verbatim. Nothing else neede
 date were already fixed in the previous unit's sitewide sweep, tracking already covered via menu-toggle.js.
 Full writeup: seo-changelog-how-it-works.pdf (sent to user).
 
-**Note for the remaining 10 old-template hub/company pages + 5 blog posts + 404.html**: all already have
+### 2026-12-19 — pages/about.html
+1 real bug, fixed: the meta description was literally truncated mid-sentence ("...No fee...", trailing
+ellipsis, not a style choice) — identically duplicated into og:description and twitter:description, so it
+would have shown a visibly broken snippet in Google search results and social previews in 3 places at once.
+Rewritten as a complete, accurate 132-character sentence based on the page's real content. Everything else
+clean: LocalBusiness + BreadcrumbList schema well-formed, title fine, OG/Twitter otherwise complete, no
+keyword cluster targets this page (reasonable for an About page). CTA/freshness-date/tracking already
+covered by earlier sweeps. Full writeup: seo-changelog-about.pdf (sent to user).
+
+**Note for the remaining 9 old-template hub/company pages + 5 blog posts + 404.html**: all already have
 the dead-CTA-anchor fix and a corrected Last-updated date/sitemap lastmod (blog posts also got dateModified
 corrected) applied from this page's audit turn — don't re-do those specific items, just audit everything else
 each one still needs (content, keyword targeting, any page-specific schema gaps). pages/locations.html and
