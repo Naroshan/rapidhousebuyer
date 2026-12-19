@@ -33,7 +33,7 @@ own real audit and its own PDF, exactly as asked.
 - [x] index.html (homepage) — audited 2026-12-10, see Log
 - [x] get-started.html — audited 2026-12-19, see Log (critical finding: no Meta/TikTok pixel sitewide)
 - [x] valuation.html — audited 2026-12-19, see Log (flagged: Google Ads conversion event not fired here)
-- [ ] thank-you.html (nav "Auctions" link already added 2026-12-19, during get-started.html's audit — skip re-doing that specific item)
+- [x] thank-you.html — audited 2026-12-19, see Log (HEADLINE finding: page appears to be completely orphaned/unlinked anywhere in the codebase)
 - [ ] zh-cn/index.html
 - [ ] zh-hk/index.html
 
@@ -138,3 +138,23 @@ counted as Google Ads conversions. Could be intentional (only a full enquiry sho
 an oversight — needs the user's call on what should count, not a guess. 1 carries forward the GTM flag
 (already logged, not re-decided). sitemap.xml's lastmod for /valuation.html was also stale (2026-10-13) and
 updated to today. Full writeup: seo-changelog-valuation.pdf (sent to user).
+
+### 2026-12-19 — thank-you.html
+**HEADLINE finding, needs a direct answer, not a guess**: this page appears to be completely orphaned —
+an exhaustive repo-wide search (every .html/.js/.xml/.txt file) found zero references to it anywhere outside
+itself: no `<a href>`, no JS redirect, not in sitemap.xml/robots.txt. Confirmed by reading get-started.html's
+actual completion handler (js/rhb-flow.js `renderDone()`): it fires the Google Ads conversion event and
+renders an in-page "done" step directly, never navigating to this URL. Git history shows this page was
+committed in the same 2026-10-07 commit that introduced that wizard flow and hasn't been touched since
+(other than sitewide sweeps). Two explanations fit equally well from inside this repo alone: either it's
+dead code left over from an earlier redirect-based design, or it's intentionally still used as a landing/
+thank-you destination configured directly inside a Google Ads/Meta/TikTok campaign's own dashboard (which
+this repo can't see). **Not changed** — did not wire up a redirect to it or remove it, since either is a
+real, consequential change to a live conversion asset that needs the user's actual answer, not an assumption.
+6 other findings: 2 applied regardless of the above (OG/Twitter/preconnect completion; guarded the page's
+unconditional Google-Ads-conversion fire with a one-time sessionStorage check so a refresh/revisit can't
+silently double-count — a pure measurement-accuracy fix, not a judgment call), 1 applied (phone_click/
+whatsapp_click tracking via a small inline listener, since this page has no dedicated JS file of its own
+unlike the other 3 Properfy pages), 1 carries forward the GTM flag (not re-decided), 2 clean/N-A (noindex +
+no JSON-LD is correct here; meta description and the freshness-line N-A call are both fine as-is). Full
+writeup: seo-changelog-thank-you.pdf (sent to user).
