@@ -105,3 +105,21 @@ body.flow-modal-open { overflow: hidden; }
   .flow-modal { padding: 0; }
   .flow-modal__panel { max-width: none; width: 100%; height: 100%; border-radius: 0; }
 }
+
+/* Floating WhatsApp button — index.html/get-started.html/valuation.html/thank-you.html
+   had no persistent click-to-chat affordance (unlike the location/combo pages' own
+   .whatsapp-float, a different stylesheet this family doesn't load). zh-cn/zh-hk already
+   have their own inline-styled version with the same look; this gives the other 4
+   Properfy pages a matching one via a real class instead of repeating inline styles. */
+.wa-float {
+  position: fixed; right: 18px; bottom: 18px; z-index: 9500;
+  display: flex; align-items: center; gap: .45em;
+  background: #25D366; color: #fff; text-decoration: none;
+  border-radius: 9999px; padding: 12px 20px; font-weight: 700; font-size: .9rem;
+  box-shadow: 0 6px 20px rgba(0,0,0,.25);
+}
+.wa-float svg { width: 1.1em; height: 1.1em; flex-shrink: 0; }
+@media (max-width: 480px) {
+  .wa-float { padding: 12px; }
+  .wa-float span { display: none; }
+}
