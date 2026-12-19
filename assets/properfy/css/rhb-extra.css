@@ -123,3 +123,42 @@ body.flow-modal-open { overflow: hidden; }
   .wa-float { padding: 12px; }
   .wa-float span { display: none; }
 }
+
+/* Secondary floating WeChat button, stacked above the WhatsApp one — smaller/more
+   subdued since WhatsApp stays the primary floating CTA here. */
+.wechat-float {
+  position: fixed; right: 18px; bottom: 76px; z-index: 9499;
+  display: flex; align-items: center; gap: .4em;
+  background: #07C160; color: #fff; border: 0; text-decoration: none;
+  border-radius: 9999px; padding: 9px 16px; font-weight: 700; font-size: .8rem;
+  box-shadow: 0 4px 14px rgba(0,0,0,.2); cursor: pointer; -webkit-appearance: none; appearance: none;
+}
+@media (max-width: 480px) {
+  .wechat-float { padding: 9px; bottom: 70px; }
+  .wechat-float span { display: none; }
+}
+
+/* WeChat row in the ul.contact footer list — same reasoning as css/main.css's
+   .wechat-copy-btn: no deep link to give it an <a href>, so tapping the value
+   copies the ID instead of navigating. */
+.contact button.wechat-value {
+  all: unset; cursor: pointer; border-bottom: 1px dotted var(--fg-3);
+  font: inherit; color: inherit;
+}
+.contact button.wechat-value:hover { border-bottom-color: transparent; }
+.wechat-qr {
+  width: 96px; height: 96px; object-fit: contain; border-radius: 10px;
+  border: 1px solid var(--line); background: #fff;
+}
+.wechat-qr[data-missing] { display: none; }
+.wechat-block { align-items: center; }
+
+/* zh-cn/zh-hk: WeChat is the first and most prominent contact option on these
+   two pages specifically (not the rest of the site) — a highlighted chip
+   rather than a plain list row like the others. */
+.contact li.wechat-featured {
+  background: rgba(7,193,96,.1); border-radius: 10px;
+  padding: .5em .7em; margin: -.5em -.7em .3em;
+}
+.contact li.wechat-featured strong { color: #07C160; }
+.contact li.wechat-featured .ci { color: #07C160; }

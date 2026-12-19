@@ -426,6 +426,10 @@
 			'<a class="btn btn-primary" href="tel:' + cfg.phoneHref + '">' + icon('phone') + 'Call ' + cfg.phone + '</a>' +
 			'<a class="btn" href="' + cfg.whatsapp + '" target="_blank" rel="noopener">' + icon('wa') + 'WhatsApp Us</a>' +
 			'</div>' +
+			'<div class="notice wechat-block">' +
+			'<img class="wechat-qr" src="' + cfg.wechatQr + '" alt="WeChat QR code" onerror="this.setAttribute(\'data-missing\',\'\')">' +
+			'<span><strong>Prefer WeChat?</strong> Scan the code, or <button type="button" class="wechat-copy-btn" data-wechat-copy="' + cfg.wechat + '" aria-label="Copy WeChat ID">copy our ID</button> and add us — WeChat: ' + cfg.wechat + '</span>' +
+			'</div>' +
 			'<p class="faint small"><a class="inline" href="/">← Back to homepage</a> &middot; <a class="inline" href="#" data-restart>Value another property</a></p>' +
 			'</div>';
 

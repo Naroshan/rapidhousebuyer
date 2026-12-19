@@ -297,6 +297,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="footer__contacts">
           <a href="tel:+442071991698" class="footer__contact">&#128222; 020 7199 1698</a>
           <a href="https://wa.me/447757137797" class="footer__contact" target="_blank" rel="noopener">&#128172; WhatsApp</a>
+          <span class="footer__contact">&#128488;&#65039; WeChat: 07757 137 797<button type="button" class="wechat-copy-btn" data-wechat-copy="07757137797" aria-label="Copy WeChat ID">&#128203;</button></span>
           <a href="mailto:enquiries@rapidhousebuyer.co.uk" class="footer__contact">&#9993;&#65039; enquiries@rapidhousebuyer.co.uk</a>
           <span class="footer__contact">&#128205; 30 St Mary Axe, London EC3A 8BF</span>
         </div>
@@ -319,6 +320,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div class="mobile-contact-bar">
   <a href="tel:+442071991698" class="mobile-contact-bar__btn mobile-contact-bar__btn--call">&#128222; Call Now</a>
   <a href="https://wa.me/447757137797?text=Hi+I'd+like+a+free+cash+offer" class="mobile-contact-bar__btn mobile-contact-bar__btn--wa" target="_blank" rel="noopener">&#128172; WhatsApp</a>
+  <button type="button" class="mobile-contact-bar__btn mobile-contact-bar__btn--wechat" data-wechat-copy="07757137797">&#128488;&#65039; WeChat</button>
 </div>
 <div class="cookie-banner" id="cookieBanner" role="dialog" aria-label="Cookie consent">
   <p>We use cookies to improve your experience. <a href="/pages/privacy">Privacy Policy</a> &middot; <a href="/pages/cookies">Cookie Policy</a>.</p>
