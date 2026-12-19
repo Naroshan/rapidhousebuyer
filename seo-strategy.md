@@ -109,7 +109,7 @@ One primary target URL per keyword cluster, so each high-value topic has a singl
 | sell house fast uk | sell house uk, sell my house, selling my house, sell house quickly | C/I | / (homepage) | `generate_lead` form submit |
 | cash house buyers | we buy any house, cash property buyers uk | C | / , /pages/services.html | form submit / call |
 | property buying company | the property buying company (competitor brand — do not target directly) | I | /blog/what-is-a-property-buying-company.html | click-through to /pages/services.html |
-| value my house uk | house worth uk, house valuation uk, house valuation london | C/I | /pages/how-it-works.html (commercial), /blog/property-valuation-guide.html (informational) | form submit / read-through |
+| value my house uk | house worth uk, house valuation uk, house valuation london, free instant house valuation | C/I | /valuation.html (commercial — the actual valuation tool, missing from this map until the 2026-12-19 SEO audit found it undocumented despite being indexed and ranking-eligible), /pages/how-it-works.html (commercial), /blog/property-valuation-guide.html (informational) | form submit / read-through |
 | average time to sell a house uk | how long to sell a house uk, selling a house | I | /blog/how-fast-can-you-sell-a-house-uk.html | click-through to /#valuation-form |
 | stop repossession | sell house repossession notice | C | /pages/repossession.html | form submit / call (highest urgency) |
 | sell house probate | probate property sale | C | /pages/probate.html | form submit |

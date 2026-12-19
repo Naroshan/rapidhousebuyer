@@ -32,7 +32,7 @@ own real audit and its own PDF, exactly as asked.
 ### Properfy family (6)
 - [x] index.html (homepage) — audited 2026-12-10, see Log
 - [x] get-started.html — audited 2026-12-19, see Log (critical finding: no Meta/TikTok pixel sitewide)
-- [ ] valuation.html (nav "Auctions" link already added 2026-12-19, during get-started.html's audit — skip re-doing that specific item)
+- [x] valuation.html — audited 2026-12-19, see Log (flagged: Google Ads conversion event not fired here)
 - [ ] thank-you.html (nav "Auctions" link already added 2026-12-19, during get-started.html's audit — skip re-doing that specific item)
 - [ ] zh-cn/index.html
 - [ ] zh-hk/index.html
@@ -121,3 +121,20 @@ the 3 tel: fallback links in rhb-flow.js), 2 correctly marked N/A for this page 
 static content to date — and no keyword-targeting concerns — page is noindex, not keyword-mapped), 1 carries
 forward the GTM flag (already logged above, not re-decided), 1 clean result (meta description 111 chars, no
 fix needed). Full writeup: seo-changelog-get-started.pdf (sent to user).
+
+### 2026-12-19 — valuation.html
+9 findings. 7 applied: added all 3 JSON-LD blocks this page was completely missing (HowTo mirroring its real
+visible 4-step "how the estimate works" list, BreadcrumbList, LocalBusiness — this is an indexed, index/follow
+page with genuine schema-worthy content, unlike get-started.html's JS shell); completed OG tags (image
+width/height) + added full Twitter Card set + preconnect; trimmed meta description 166→121 chars; added the
+page to seo-strategy.md's own keyword-to-page map (it mapped "value my house uk" etc. only to
+how-it-works.html and a blog post — this literal, indexed valuation tool wasn't listed as a target at all);
+added a "Last updated" line (this page, unlike get-started.html, has real static content to date); added
+phone_click/whatsapp_click dataLayer tracking to js/rhb-valuation.js (tel:/wa.me links, same gap as the other
+two Properfy pages). 1 flagged, NOT applied, needs a business decision: js/rhb-valuation.js fires
+`generate_lead` on submit but — unlike get-started.html's flow — never fires the
+`gtag('event','conversion',{send_to:'AW-18112548315/...'})` call, so valuation-tool leads are not currently
+counted as Google Ads conversions. Could be intentional (only a full enquiry should bill as a conversion) or
+an oversight — needs the user's call on what should count, not a guess. 1 carries forward the GTM flag
+(already logged, not re-decided). sitemap.xml's lastmod for /valuation.html was also stale (2026-10-13) and
+updated to today. Full writeup: seo-changelog-valuation.pdf (sent to user).

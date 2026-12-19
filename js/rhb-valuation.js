@@ -347,6 +347,14 @@
 		});
 	}
 
+	/* ── Phone / WhatsApp click tracking ────────────────────────────────── */
+	d.addEventListener('click', function (e) {
+		var tel = e.target.closest && e.target.closest('a[href^="tel:"]');
+		if (tel) { w.dataLayer = w.dataLayer || []; w.dataLayer.push({ event: 'phone_click' }); return; }
+		var wa = e.target.closest && e.target.closest('a[href^="https://wa.me/"]');
+		if (wa) { w.dataLayer = w.dataLayer || []; w.dataLayer.push({ event: 'whatsapp_click' }); }
+	});
+
 	/* ── Start ───────────────────────────────────────────────────────────── */
 
 	go('form', { skipScroll: true });
