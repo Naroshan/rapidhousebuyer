@@ -47,7 +47,7 @@ own real audit and its own PDF, exactly as asked.
 - [x] pages/faq.html — audited 2026-12-19, see Log (fixed 5 FAQPage schema answers to match fuller visible text)
 - [x] pages/locations.html — audited 2026-12-19, see Log (fixed a factually wrong "32 London boroughs" claim repeated in 5 places; actual count is 60)
 - [x] pages/blog.html — audited 2026-12-19, see Log (fixed another mid-word-truncated meta description, same bug class as pages/about.html)
-- [ ] pages/auctions.html (dead CTA anchor + Last-updated date + openingHoursSpecification already fixed 2026-12-19)
+- [x] pages/auctions.html — audited 2026-12-19, see Log (worked in the real "modern method of auction" keyword, 2,400 searches/mo)
 - [ ] pages/privacy.html (dead CTA anchor + Last-updated date + openingHoursSpecification + truncated-description bug already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
 - [ ] pages/terms.html (dead CTA anchor + Last-updated date + openingHoursSpecification already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
 - [ ] pages/cookies.html (dead CTA anchor + Last-updated date + openingHoursSpecification already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
@@ -330,6 +330,16 @@ Verified: JSON-LD re-parses as valid JSON on all 5, zero remaining truncation ma
 on all 5 shows zero overflow/errors. This fix is tracked separately from each page's own full individual audit
 (still pending for privacy/complaints/debt/divorce/relocation) — don't re-fix this specific item when auditing
 them properly later.
+
+### 2026-12-19 — pages/auctions.html
+The best-built page in this family so far: all 6 FAQPage schema answers verified as exact matches against
+the visible FAQ accordion, a documented CSS cascade-bug workaround already in place, and all its CSS
+custom properties confirmed to genuinely exist in this template family. 2 findings, both applied: (1) the real,
+verified "modern method of auction" keyword (2,400 searches/month via Semrush, checked earlier this audit)
+— the actual UK property-industry term for exactly what this page offers — was completely absent despite
+being directly on-topic; worked naturally into the hero sub-paragraph rather than as a bolted-on headline;
+(2) meta/og/twitter description was a complete, correct sentence but at 169 characters, a little past the
+practical display limit — trimmed to 147. Full writeup: seo-changelog-auctions.pdf (sent to user).
 
 **Note for the remaining 6 old-template hub/company pages + 5 blog posts + 404.html**: all already have
 the dead-CTA-anchor fix and a corrected Last-updated date/sitemap lastmod (blog posts also got dateModified
