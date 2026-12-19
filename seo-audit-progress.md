@@ -57,7 +57,7 @@ own real audit and its own PDF, exactly as asked.
 - [x] pages/repossession.html — audited 2026-12-19, see Log (fixed a 3-char truncated og/twitter description, stale date/sitemap)
 - [x] pages/probate.html — audited 2026-12-19, see Log (fixed stale date across 5 situation pages at once)
 - [x] pages/landlords.html — audited 2026-12-19, see Log (verified a legal claim — Section 21 abolition — via live web search; confirmed accurate)
-- [ ] pages/debt.html (openingHoursSpecification + truncated-description bug + Last-updated date already fixed 2026-12-19 — not yet otherwise audited)
+- [x] pages/debt.html — audited 2026-12-19, see Log (clean — 0 new fixes needed)
 - [ ] pages/urgent-sale.html (openingHoursSpecification already fixed 2026-12-19 — not yet otherwise audited; still has the original 7 October 2026 Last-updated date, fix when auditing properly)
 - [ ] pages/divorce.html (openingHoursSpecification + truncated-description bug + Last-updated date already fixed 2026-12-19 — not yet otherwise audited)
 - [ ] pages/relocation.html (openingHoursSpecification + truncated-description bug + Last-updated date already fixed 2026-12-19 — not yet otherwise audited)
@@ -414,6 +414,11 @@ search rather than assume either way. Confirmed via gov.uk/Shelter: Section 21 n
 genuinely abolished in England effective 1 May 2026 under the Renters' Rights Act 2025 — well before
 today. Claim is accurate, correctly left alone. FAQPage verified as exact match, everything else clean. Full
 writeup: seo-changelog-landlords.pdf (sent to user).
+
+### 2026-12-19 — pages/debt.html
+0 new findings — everything already corrected by earlier sweeps (description, openingHoursSpecification,
+Last-updated date, sitemap lastmod). FAQPage's 2 answers verified as exact matches. Full writeup:
+seo-changelog-debt.pdf (sent to user).
 
 **Note for the 5 blog posts + 404.html**: all already have
 the dead-CTA-anchor fix and a corrected Last-updated date/sitemap lastmod (blog posts also got dateModified
