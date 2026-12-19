@@ -59,7 +59,7 @@ own real audit and its own PDF, exactly as asked.
 - [x] pages/landlords.html — audited 2026-12-19, see Log (verified a legal claim — Section 21 abolition — via live web search; confirmed accurate)
 - [x] pages/debt.html — audited 2026-12-19, see Log (clean — 0 new fixes needed)
 - [x] pages/urgent-sale.html — audited 2026-12-19, see Log (clean — 0 new fixes needed; PDF skipped this unit, sandbox blocked script execution)
-- [ ] pages/divorce.html (openingHoursSpecification + truncated-description bug + Last-updated date already fixed 2026-12-19 — not yet otherwise audited)
+- [x] pages/divorce.html — audited 2026-12-19, see Log (clean — 0 new fixes needed)
 - [ ] pages/relocation.html (openingHoursSpecification + truncated-description bug + Last-updated date already fixed 2026-12-19 — not yet otherwise audited)
 
 ### PPC landing pages (2, noindexed — audited for conversion/tracking, not organic SEO)
@@ -440,3 +440,11 @@ static verification (JSON parsing, exact-text FAQ comparison, cross-page consist
 and is sufficient here since zero code on this page changed. No PDF produced for this unit as a result — noted
 here rather than silently skipped. Loop paused after this unit at the user's request (new work incoming);
 resume with pages/divorce.html next.
+
+### 2026-12-19 — pages/divorce.html
+0 new findings — everything already corrected by earlier sweeps (openingHoursSpecification,
+truncated-description fix, Last-updated/sitemap date batch fix, WhatsApp number update, WeChat rollout, all
+landed on this page during the intervening WeChat/call-back/valuation-tool work). Both FAQPage answers
+verified as exact matches via script, not eyeballed. Body copy reviewed for unverified claims of the
+landlords.html/Section-21 kind — none found needing a check. Full writeup: seo-changelog-divorce.pdf (sent
+to user). Resuming after the scheduled 6pm loop fire; next up is pages/relocation.html.
