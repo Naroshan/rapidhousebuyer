@@ -50,7 +50,7 @@ own real audit and its own PDF, exactly as asked.
 - [x] pages/auctions.html — audited 2026-12-19, see Log (worked in the real "modern method of auction" keyword, 2,400 searches/mo)
 - [x] pages/privacy.html — audited 2026-12-19, see Log (fixed duplicated-brand og/twitter title; this turned out to be a sitewide fix across all 4 legal pages)
 - [x] pages/terms.html — audited 2026-12-19, see Log (fixed a real legal error: the page misnamed its own operating company)
-- [ ] pages/cookies.html (dead CTA anchor + Last-updated date + openingHoursSpecification + og/twitter-title dedup already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
+- [x] pages/cookies.html — audited 2026-12-19, see Log (HEADLINE: the policy's own consent claim is false as implemented — needs a business decision, not fixed)
 - [ ] pages/complaints.html (dead CTA anchor + Last-updated date + openingHoursSpecification + truncated-description bug + og/twitter-title dedup already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
 
 ### Situation pages (7)
@@ -358,6 +358,22 @@ clause stated the site is "operated by Rapid House Buyer Ltd" — but every othe
 Buyer Ltd" appeared nowhere else at all. Fixed to state the correct, consistently-used entity and registration
 number. Everything else already clean from earlier sweeps (schema, og/twitter title, CTA, tracking). Full
 writeup: seo-changelog-terms.pdf (sent to user).
+
+### 2026-12-19 — pages/cookies.html
+**HEADLINE finding, not fixed, needs a business/legal decision**: this page states "Analytics cookies are
+only set with your consent" — re-verified directly that this is false as currently implemented. The gtag.js
+analytics tag loads unconditionally as the first thing in every page's &lt;head&gt;, before any consent logic
+runs; `rhb_consent` (checked across all 1,054 referencing files) only controls whether the cookie banner
+itself is shown, never whether analytics fires. A visitor declining cookies gets tracked identically to one who
+accepts. This matches an already-open item in seo-strategy.md's Production Checklist ("Ensure GA4 only
+fires after consent is given") but is the first time it's been checked against what the site's own Cookie
+Policy explicitly promises — a real UK GDPR/PECR exposure, not a wording nit. Two very different fixes exist
+(rewrite the policy to admit current behaviour, or build real consent-gating into the tracking code) and
+choosing between them needs the user, not a guess. Also flagged, lower priority: the "session management
+cookies... keep you logged in" claim doesn't match any real functionality found on this login-free static site —
+likely unadapted boilerplate, not fixed since the real infrastructure (Netlify/Formspree server-side behavior)
+isn't visible from this codebase. No file changes this unit — everything else already covered by earlier
+sweeps. Full writeup: seo-changelog-cookies.pdf (sent to user).
 
 **Note for the remaining 6 old-template hub/company pages + 5 blog posts + 404.html**: all already have
 the dead-CTA-anchor fix and a corrected Last-updated date/sitemap lastmod (blog posts also got dateModified
