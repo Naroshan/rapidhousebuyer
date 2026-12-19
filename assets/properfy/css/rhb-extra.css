@@ -117,11 +117,24 @@ body.flow-modal-open { overflow: hidden; }
   background: #25D366; color: #fff; text-decoration: none;
   border-radius: 9999px; padding: 12px 20px; font-weight: 700; font-size: .9rem;
   box-shadow: 0 6px 20px rgba(0,0,0,.25);
+  transition: bottom .3s ease;
 }
 .wa-float svg { width: 1.1em; height: 1.1em; flex-shrink: 0; }
 @media (max-width: 480px) {
   .wa-float { padding: 12px; }
   .wa-float span { display: none; }
+}
+
+/* Lift the floating buttons clear of the cookie banner while it's showing — it's
+   full-width and bottom-fixed too, and was ending up underneath (and on narrower
+   viewports, covering the banner's own Accept/Decline buttons, since both sit in
+   the bottom-right corner). Heights are a generous estimate (the banner's text can
+   wrap to 2 lines on narrow screens), not a measured value. */
+body:has(.cookie-banner.visible) .wa-float { bottom: 130px; }
+body:has(.cookie-banner.visible) .wechat-float { bottom: 188px; }
+@media (min-width: 640px) {
+  body:has(.cookie-banner.visible) .wa-float { bottom: 86px; }
+  body:has(.cookie-banner.visible) .wechat-float { bottom: 144px; }
 }
 
 /* Secondary floating WeChat button, stacked above the WhatsApp one — smaller/more
@@ -131,6 +144,7 @@ body.flow-modal-open { overflow: hidden; }
   display: flex; align-items: center; gap: .4em;
   background: #07C160; color: #fff; border: 0; text-decoration: none;
   border-radius: 9999px; padding: 9px 16px; font-weight: 700; font-size: .8rem;
+  transition: bottom .3s ease;
   box-shadow: 0 4px 14px rgba(0,0,0,.2); cursor: pointer; -webkit-appearance: none; appearance: none;
 }
 @media (max-width: 480px) {

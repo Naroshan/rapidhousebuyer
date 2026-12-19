@@ -107,7 +107,9 @@
 	// above (which is no longer shown unprompted), so it can be retuned on its own.
 	var OFFER_PERCENT = 0.75;
 
-	function round500(n) { return Math.round(n / 500) * 500; }
+	// Rounds down (never up) to the nearest £1,000 — kept intentionally conservative
+	// for an actual offer figure, consistent with the Concept A prompt's own choice.
+	function roundOfferDown(n) { return Math.floor(n / 1000) * 1000; }
 
 	function round(n) { return Math.round(n / 1000) * 1000; }
 
@@ -408,7 +410,7 @@
 		}
 		fd.append('estimated_value', String(r.estimate));
 		fd.append('estimated_offer_range', money(r.offerLow) + ' - ' + money(r.offerHigh));
-		fd.append('offer_shown_to_customer', money(round500(r.estimate * OFFER_PERCENT)));
+		fd.append('offer_shown_to_customer', money(roundOfferDown(r.estimate * OFFER_PERCENT)));
 		fd.append('source', 'Free Valuation Tool');
 		fd.append('_subject', 'New valuation enquiry — Rapid House Buyer (' + dd.postcode + ')');
 
@@ -442,7 +444,7 @@
 			(hasContact && r ?
 				'<div class="offer-block">' +
 				'<div class="offer-label">' + icon('check') + ' Here’s what we could offer you today</div>' +
-				'<div class="offer-figure">' + money(round500(r.estimate * OFFER_PERCENT)) + '</div>' +
+				'<div class="offer-figure">' + money(roundOfferDown(r.estimate * OFFER_PERCENT)) + '</div>' +
 				'<p class="offer-note">Subject to a formal, free RICS survey confirming the property — no obligation to accept, zero fees either way.</p>' +
 				'</div>'
 				: '') +
