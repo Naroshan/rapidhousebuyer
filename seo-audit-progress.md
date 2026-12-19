@@ -43,7 +43,7 @@ own real audit and its own PDF, exactly as asked.
 - [x] pages/services.html — audited 2026-12-19, see Log (source of 2 sitewide fixes: dead CTA anchor, tel/wa.me tracking)
 - [x] pages/how-it-works.html — audited 2026-12-19, see Log
 - [x] pages/about.html — audited 2026-12-19, see Log (fixed a visibly broken, mid-sentence-truncated meta description)
-- [ ] pages/contact.html (same note — dead CTA anchor + Last-updated date already fixed 2026-12-19)
+- [x] pages/contact.html — audited 2026-12-19, see Log (added missing openingHoursSpecification)
 - [ ] pages/faq.html (same note — dead CTA anchor + Last-updated date already fixed 2026-12-19)
 - [ ] pages/locations.html (dead CTA anchor already fixed 2026-12-19; still has NO "Last updated" line at all — a separate, genuine gap, add one when auditing this page properly)
 - [ ] pages/blog.html (dead CTA anchor already fixed 2026-12-19; still has NO "Last updated" line at all — same gap as locations.html)
@@ -259,7 +259,17 @@ clean: LocalBusiness + BreadcrumbList schema well-formed, title fine, OG/Twitter
 keyword cluster targets this page (reasonable for an About page). CTA/freshness-date/tracking already
 covered by earlier sweeps. Full writeup: seo-changelog-about.pdf (sent to user).
 
-**Note for the remaining 9 old-template hub/company pages + 5 blog posts + 404.html**: all already have
+### 2026-12-19 — pages/contact.html
+3 findings, all applied: (1) added a missing `openingHoursSpecification` to its LocalBusiness schema — this
+page states real hours in visible text (Mon–Fri 8am–8pm, Sat 9am–5pm) but had no matching structured data,
+despite 129 other pages (the location pages) already using this exact schema property; added the identical
+block, matching both the stated hours and the established shape; (2) og:title/twitter:title had the brand name
+duplicated ("...Rapid House Buyer London | Rapid House Buyer") — fixed to mirror the real &lt;title&gt; tag;
+(3) og:description/twitter:description were missing their trailing period vs. the real meta description —
+fixed to match exactly. Everything else clean; CTA/freshness-date/tracking already covered by earlier sweeps.
+Full writeup: seo-changelog-contact.pdf (sent to user).
+
+**Note for the remaining 8 old-template hub/company pages + 5 blog posts + 404.html**: all already have
 the dead-CTA-anchor fix and a corrected Last-updated date/sitemap lastmod (blog posts also got dateModified
 corrected) applied from this page's audit turn — don't re-do those specific items, just audit everything else
 each one still needs (content, keyword targeting, any page-specific schema gaps). pages/locations.html and
