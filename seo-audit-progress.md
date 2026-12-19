@@ -40,18 +40,18 @@ own real audit and its own PDF, exactly as asked.
 - [x] zh-hk/index.html — audited 2026-12-19, see Log
 
 ### Old-template hub/company pages (12)
-- [ ] pages/services.html
-- [ ] pages/how-it-works.html
-- [ ] pages/about.html
-- [ ] pages/contact.html
-- [ ] pages/faq.html
-- [ ] pages/locations.html
-- [ ] pages/blog.html
-- [ ] pages/auctions.html
-- [ ] pages/privacy.html
-- [ ] pages/terms.html
-- [ ] pages/cookies.html
-- [ ] pages/complaints.html
+- [x] pages/services.html — audited 2026-12-19, see Log (source of 2 sitewide fixes: dead CTA anchor, tel/wa.me tracking)
+- [ ] pages/how-it-works.html (dead CTA anchor + Last-updated date already fixed 2026-12-19 — skip re-doing those)
+- [ ] pages/about.html (same note — dead CTA anchor + Last-updated date already fixed 2026-12-19)
+- [ ] pages/contact.html (same note — dead CTA anchor + Last-updated date already fixed 2026-12-19)
+- [ ] pages/faq.html (same note — dead CTA anchor + Last-updated date already fixed 2026-12-19)
+- [ ] pages/locations.html (dead CTA anchor already fixed 2026-12-19; still has NO "Last updated" line at all — a separate, genuine gap, add one when auditing this page properly)
+- [ ] pages/blog.html (dead CTA anchor already fixed 2026-12-19; still has NO "Last updated" line at all — same gap as locations.html)
+- [ ] pages/auctions.html (same note — dead CTA anchor + Last-updated date already fixed 2026-12-19)
+- [ ] pages/privacy.html (same note — dead CTA anchor + Last-updated date already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
+- [ ] pages/terms.html (same note — dead CTA anchor + Last-updated date already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
+- [ ] pages/cookies.html (same note — dead CTA anchor + Last-updated date already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
+- [ ] pages/complaints.html (same note — dead CTA anchor + Last-updated date already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
 
 ### Situation pages (7)
 - [ ] pages/repossession.html
@@ -67,14 +67,14 @@ own real audit and its own PDF, exactly as asked.
 - [ ] pages/ppc-sell-fast.html
 
 ### Blog posts (5)
-- [ ] blog/how-fast-can-you-sell-a-house-uk.html
-- [ ] blog/what-is-a-property-buying-company.html
-- [ ] blog/property-valuation-guide.html
-- [ ] blog/how-24-hour-exchange-works.html
-- [ ] blog/uk-repossession-statistics-2026.html
+- [ ] blog/how-fast-can-you-sell-a-house-uk.html (dead CTA anchor + Last-updated date + dateModified already fixed 2026-12-19 — skip re-doing those)
+- [ ] blog/what-is-a-property-buying-company.html (same note — already fixed 2026-12-19)
+- [ ] blog/property-valuation-guide.html (same note — already fixed 2026-12-19)
+- [ ] blog/how-24-hour-exchange-works.html (same note — already fixed 2026-12-19)
+- [ ] blog/uk-repossession-statistics-2026.html (same note — already fixed 2026-12-19)
 
 ### Error page (1)
-- [ ] 404.html
+- [ ] 404.html (dead CTA anchor + Last-updated date already fixed 2026-12-19 — skip re-doing those; correctly has no sitemap.xml entry at all, since it's noindexed)
 
 ## Template families (2) — one audit + PDF each; fixes applied at generator/shared-file level, then swept
 
@@ -220,3 +220,29 @@ in place everywhere. Not acting on this without the user's steer — flagged cle
 page audit in this loop should stop re-flagging "GTM absent, carries forward" as if it's still an open
 per-page check — it's now a settled, sitewide, documented fact; only the Meta/TikTok pixel gap and the
 Google-Ads-conversion-event-scope question remain open per-page/sitewide decisions.
+
+### 2026-12-19 — pages/services.html
+This page was already in decent shape on its own (complete schema matching its visible FAQ, complete OG/
+Twitter tags, correct "cash house buyers" keyword targeting per seo-strategy.md, confirmed present naturally
+in body copy). But auditing it surfaced two significant, sitewide fixes, both covered in their own commits
+above rather than folded into this entry:
+- **Dead primary CTA anchor, 18 pages**: this page's "Get a Free Cash Offer" button linked to
+  `/#valuation-form`, an anchor that doesn't exist anywhere on index.html. The homepage's own identical CTAs
+  link straight to `/get-started.html` instead — confirmed that's the right fix, then found the same dead
+  href on 17 other pages (all old-template hub/company pages, all 5 blog posts, 404.html — 34 occurrences
+  total) and fixed all of them in one sweep. This was a real, silently-broken primary conversion button,
+  not a cosmetic issue.
+- **tel:/wa.me tracking, 1,049 pages**: traced this page's missing phone_click/whatsapp_click tracking to
+  `js/menu-toggle.js`, shared by 1,049 of 1,057 HTML files. One delegated listener there covers virtually
+  the whole site at once — see the GTM-correction entry above for why this is the last time this gap needs
+  mentioning per-page.
+This page's own fix: stale "Last updated"/sitemap lastmod (both dated 7 September despite a real November
+30 commit) corrected to today, same as the other 17 pages touched by the CTA sweep. Full writeup (including
+both sitewide findings in detail): seo-changelog-services.pdf (sent to user).
+
+**Note for the remaining 11 old-template hub/company pages + 5 blog posts + 404.html**: all 17 already have
+the dead-CTA-anchor fix and a corrected Last-updated date/sitemap lastmod (blog posts also got dateModified
+corrected) applied from this page's audit turn — don't re-do those specific items, just audit everything else
+each one still needs (content, keyword targeting, any page-specific schema gaps). pages/locations.html and
+pages/blog.html specifically have no "Last updated" line at all yet (a separate, pre-existing gap distinct
+from the staleness fix) — add one when auditing those two properly.
