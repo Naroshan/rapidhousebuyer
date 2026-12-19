@@ -49,7 +49,7 @@ own real audit and its own PDF, exactly as asked.
 - [x] pages/blog.html — audited 2026-12-19, see Log (fixed another mid-word-truncated meta description, same bug class as pages/about.html)
 - [x] pages/auctions.html — audited 2026-12-19, see Log (worked in the real "modern method of auction" keyword, 2,400 searches/mo)
 - [x] pages/privacy.html — audited 2026-12-19, see Log (fixed duplicated-brand og/twitter title; this turned out to be a sitewide fix across all 4 legal pages)
-- [ ] pages/terms.html (dead CTA anchor + Last-updated date + openingHoursSpecification + og/twitter-title dedup already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
+- [x] pages/terms.html — audited 2026-12-19, see Log (fixed a real legal error: the page misnamed its own operating company)
 - [ ] pages/cookies.html (dead CTA anchor + Last-updated date + openingHoursSpecification + og/twitter-title dedup already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
 - [ ] pages/complaints.html (dead CTA anchor + Last-updated date + openingHoursSpecification + truncated-description bug + og/twitter-title dedup already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
 
@@ -349,6 +349,15 @@ and pages/complaints.html too — fixed all 4 to mirror their real &lt;title&gt;
 pages/privacy.html itself is clean: real, verifiable legal facts (no fabricated ICO number), description already
 fixed by the earlier truncation sweep, schema/CTA/tracking all already covered. Full writeup:
 seo-changelog-privacy.pdf (sent to user).
+
+### 2026-12-19 — pages/terms.html
+1 real finding, applied — a legal-document accuracy error, not a routine SEO nit: the "Use of This Website"
+clause stated the site is "operated by Rapid House Buyer Ltd" — but every other reference on the site
+(1,056 of 1,057 HTML files, including this very page's own footer) consistently names the real entity as
+"Rapid House Buyer, a trading style of The LeadGenCo LTD, company number 17274904." "Rapid House
+Buyer Ltd" appeared nowhere else at all. Fixed to state the correct, consistently-used entity and registration
+number. Everything else already clean from earlier sweeps (schema, og/twitter title, CTA, tracking). Full
+writeup: seo-changelog-terms.pdf (sent to user).
 
 **Note for the remaining 6 old-template hub/company pages + 5 blog posts + 404.html**: all already have
 the dead-CTA-anchor fix and a corrected Last-updated date/sitemap lastmod (blog posts also got dateModified
