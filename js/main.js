@@ -160,7 +160,7 @@ document.addEventListener('DOMContentLoaded', function () {
             '<p style="font-size:.875rem;color:#aaa;line-height:1.7">' +
             'A consultant will contact you within <strong style="color:#d4af37">2 hours</strong>.<br><br>' +
             'For immediate help: <a href="tel:+442071991698" style="color:#d4af37">020 7199 1698</a> or ' +
-            '<a href="https://wa.me/442071991698" style="color:#25D366" target="_blank" rel="noopener">WhatsApp us</a>.' +
+            '<a href="https://wa.me/447757137797" style="color:#25D366" target="_blank" rel="noopener">WhatsApp us</a>.' +
             '</p>';
           form.style.display = 'none';
           form.parentNode.appendChild(success);
