@@ -44,7 +44,7 @@ own real audit and its own PDF, exactly as asked.
 - [x] pages/how-it-works.html — audited 2026-12-19, see Log
 - [x] pages/about.html — audited 2026-12-19, see Log (fixed a visibly broken, mid-sentence-truncated meta description)
 - [x] pages/contact.html — audited 2026-12-19, see Log (added missing openingHoursSpecification)
-- [ ] pages/faq.html (dead CTA anchor + Last-updated date + openingHoursSpecification already fixed 2026-12-19)
+- [x] pages/faq.html — audited 2026-12-19, see Log (fixed 5 FAQPage schema answers to match fuller visible text)
 - [ ] pages/locations.html (dead CTA anchor + openingHoursSpecification already fixed 2026-12-19; still has NO "Last updated" line at all — a separate, genuine gap, add one when auditing this page properly)
 - [ ] pages/blog.html (dead CTA anchor + openingHoursSpecification already fixed 2026-12-19; still has NO "Last updated" line at all — same gap as locations.html)
 - [ ] pages/auctions.html (dead CTA anchor + Last-updated date + openingHoursSpecification already fixed 2026-12-19)
@@ -290,7 +290,16 @@ This does **not** retroactively change the "done" status of services.html/how-it
 their other findings stand — but illustrates that a pattern found on page N of a family is worth checking
 against every other page already marked done in that same family, not just pages still to come.
 
-**Note for the remaining 8 old-template hub/company pages + 5 blog posts + 404.html**: all already have
+### 2026-12-19 — pages/faq.html
+1 finding, applied: 5 of the FAQPage schema's 7 `acceptedAnswer.text` values were shorter, abbreviated
+versions of the fuller visible answers (e.g. the open-market-value question's schema answer omitted the
+visible page's fee-percentage specifics and "net proceeds" framing) — breaking the exact-word-match
+convention every other FAQPage block audited on this site follows. Fixed all 5 to the complete visible text,
+verified with a stronger check than usual: confirmed each schema answer is a literal substring of the
+rendered page, not just that the JSON parses. Everything else clean (openingHoursSpecification already
+covered by the previous sitewide sweep). Full writeup: seo-changelog-faq.pdf (sent to user).
+
+**Note for the remaining 7 old-template hub/company pages + 5 blog posts + 404.html**: all already have
 the dead-CTA-anchor fix and a corrected Last-updated date/sitemap lastmod (blog posts also got dateModified
 corrected) applied from this page's audit turn — don't re-do those specific items, just audit everything else
 each one still needs (content, keyword targeting, any page-specific schema gaps). pages/locations.html and
