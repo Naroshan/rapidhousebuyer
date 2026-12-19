@@ -44,23 +44,23 @@ own real audit and its own PDF, exactly as asked.
 - [x] pages/how-it-works.html — audited 2026-12-19, see Log
 - [x] pages/about.html — audited 2026-12-19, see Log (fixed a visibly broken, mid-sentence-truncated meta description)
 - [x] pages/contact.html — audited 2026-12-19, see Log (added missing openingHoursSpecification)
-- [ ] pages/faq.html (same note — dead CTA anchor + Last-updated date already fixed 2026-12-19)
-- [ ] pages/locations.html (dead CTA anchor already fixed 2026-12-19; still has NO "Last updated" line at all — a separate, genuine gap, add one when auditing this page properly)
-- [ ] pages/blog.html (dead CTA anchor already fixed 2026-12-19; still has NO "Last updated" line at all — same gap as locations.html)
-- [ ] pages/auctions.html (same note — dead CTA anchor + Last-updated date already fixed 2026-12-19)
-- [ ] pages/privacy.html (same note — dead CTA anchor + Last-updated date already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
-- [ ] pages/terms.html (same note — dead CTA anchor + Last-updated date already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
-- [ ] pages/cookies.html (same note — dead CTA anchor + Last-updated date already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
-- [ ] pages/complaints.html (same note — dead CTA anchor + Last-updated date already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
+- [ ] pages/faq.html (dead CTA anchor + Last-updated date + openingHoursSpecification already fixed 2026-12-19)
+- [ ] pages/locations.html (dead CTA anchor + openingHoursSpecification already fixed 2026-12-19; still has NO "Last updated" line at all — a separate, genuine gap, add one when auditing this page properly)
+- [ ] pages/blog.html (dead CTA anchor + openingHoursSpecification already fixed 2026-12-19; still has NO "Last updated" line at all — same gap as locations.html)
+- [ ] pages/auctions.html (dead CTA anchor + Last-updated date + openingHoursSpecification already fixed 2026-12-19)
+- [ ] pages/privacy.html (dead CTA anchor + Last-updated date + openingHoursSpecification already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
+- [ ] pages/terms.html (dead CTA anchor + Last-updated date + openingHoursSpecification already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
+- [ ] pages/cookies.html (dead CTA anchor + Last-updated date + openingHoursSpecification already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
+- [ ] pages/complaints.html (dead CTA anchor + Last-updated date + openingHoursSpecification already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
 
 ### Situation pages (7)
-- [ ] pages/repossession.html
-- [ ] pages/probate.html
-- [ ] pages/landlords.html
-- [ ] pages/debt.html
-- [ ] pages/urgent-sale.html
-- [ ] pages/divorce.html
-- [ ] pages/relocation.html
+- [ ] pages/repossession.html (openingHoursSpecification already fixed 2026-12-19 — not yet otherwise audited)
+- [ ] pages/probate.html (same note)
+- [ ] pages/landlords.html (same note)
+- [ ] pages/debt.html (same note)
+- [ ] pages/urgent-sale.html (same note)
+- [ ] pages/divorce.html (same note)
+- [ ] pages/relocation.html (same note)
 
 ### PPC landing pages (2, noindexed — audited for conversion/tracking, not organic SEO)
 - [ ] pages/ppc-repossession.html
@@ -268,6 +268,27 @@ duplicated ("...Rapid House Buyer London | Rapid House Buyer") — fixed to mirr
 (3) og:description/twitter:description were missing their trailing period vs. the real meta description —
 fixed to match exactly. Everything else clean; CTA/freshness-date/tracking already covered by earlier sweeps.
 Full writeup: seo-changelog-contact.pdf (sent to user).
+
+### 2026-12-19 — SITEWIDE FIX: openingHoursSpecification added to 17 more pages
+Checking whether the 3 already-"done" hub pages (services, how-it-works, about) had the same gap just found
+on contact.html: they did — none of them had `openingHoursSpecification` either, meaning that finding should
+have been caught on those audits and wasn't. Checked every other LocalBusiness-bearing page in the
+hand-authored families to find the true scope: all 8 remaining hub/company pages (faq, locations, blog,
+auctions, privacy, terms, cookies, complaints) and all 7 situation pages were missing it too — 18 pages
+total, now all fixed with the identical sitewide block (Mon–Fri 08:00–20:00, Saturday 09:00–17:00) matching
+the convention already used on 129 location pages.
+
+**Process note — a real bug introduced and caught before committing**: the first mechanical sweep (string
+replace targeting the `,"geo":{...}` anchor) silently dropped the comma that used to precede `"geo"`,
+breaking the JSON-LD on all 18 files at once. Caught by always re-validating with `json.loads()` after any
+batch edit, before committing — re-ran the same check that's been standard throughout this audit and it
+correctly flagged all 18 as invalid JSON immediately. Fixed with a second corrective sweep (restoring the
+missing comma), then re-validated clean (18/18) and re-checked live via Playwright on a 7-page sample before
+committing. No broken JSON-LD ever reached a commit.
+
+This does **not** retroactively change the "done" status of services.html/how-it-works.html/about.html —
+their other findings stand — but illustrates that a pattern found on page N of a family is worth checking
+against every other page already marked done in that same family, not just pages still to come.
 
 **Note for the remaining 8 old-template hub/company pages + 5 blog posts + 404.html**: all already have
 the dead-CTA-anchor fix and a corrected Last-updated date/sitemap lastmod (blog posts also got dateModified
