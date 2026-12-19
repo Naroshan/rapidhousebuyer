@@ -55,12 +55,12 @@ own real audit and its own PDF, exactly as asked.
 
 ### Situation pages (7)
 - [x] pages/repossession.html — audited 2026-12-19, see Log (fixed a 3-char truncated og/twitter description, stale date/sitemap)
-- [ ] pages/probate.html (openingHoursSpecification already fixed 2026-12-19 — not yet otherwise audited)
-- [ ] pages/landlords.html (openingHoursSpecification + og/twitter-description truncation already fixed 2026-12-19 — not yet otherwise audited)
-- [ ] pages/debt.html (openingHoursSpecification + truncated-description bug already fixed 2026-12-19 — not yet otherwise audited)
-- [ ] pages/urgent-sale.html (openingHoursSpecification already fixed 2026-12-19 — not yet otherwise audited)
-- [ ] pages/divorce.html (openingHoursSpecification + truncated-description bug already fixed 2026-12-19 — not yet otherwise audited)
-- [ ] pages/relocation.html (openingHoursSpecification + truncated-description bug already fixed 2026-12-19 — not yet otherwise audited)
+- [x] pages/probate.html — audited 2026-12-19, see Log (fixed stale date across 5 situation pages at once)
+- [ ] pages/landlords.html (openingHoursSpecification + og/twitter-description truncation + Last-updated date already fixed 2026-12-19 — not yet otherwise audited)
+- [ ] pages/debt.html (openingHoursSpecification + truncated-description bug + Last-updated date already fixed 2026-12-19 — not yet otherwise audited)
+- [ ] pages/urgent-sale.html (openingHoursSpecification already fixed 2026-12-19 — not yet otherwise audited; still has the original 7 October 2026 Last-updated date, fix when auditing properly)
+- [ ] pages/divorce.html (openingHoursSpecification + truncated-description bug + Last-updated date already fixed 2026-12-19 — not yet otherwise audited)
+- [ ] pages/relocation.html (openingHoursSpecification + truncated-description bug + Last-updated date already fixed 2026-12-19 — not yet otherwise audited)
 
 ### PPC landing pages (2, noindexed — audited for conversion/tracking, not organic SEO)
 - [ ] pages/ppc-repossession.html
@@ -395,6 +395,17 @@ working on-page anchor, so it was never touched by the dead-CTA-anchor sweep's d
 today. Everything else clean: FAQPage's 2 answers verified as exact matches, openingHoursSpecification
 already present, og/twitter title already correct (not affected by the legal-pages' brand-duplication bug).
 Full writeup: seo-changelog-repossession.pdf (sent to user).
+
+### 2026-12-19 — pages/probate.html
+1 finding, applied, which generalized to 4 more pages: stale "Last updated" line (7 October 2026) and
+sitemap lastmod (2026-09-07), same root cause as repossession.html. While fixing it, checked the situation
+pages already edited today for other bugs (debt.html, divorce.html, relocation.html for the description
+truncation; landlords.html for the og/twitter truncation) — none had their visible date bumped despite their
+real last-commit date now being today. Fixed all 5 at once (probate + those 4) per this repo's own
+"last-commit date" convention. pages/urgent-sale.html deliberately left alone — no real edit applied to it
+yet. Everything else on probate.html itself is clean: FAQPage verified as exact match, description already a
+complete sentence, schema/CTA/tracking already covered. Full writeup: seo-changelog-probate.pdf (sent to
+user).
 
 **Note for the 5 blog posts + 404.html**: all already have
 the dead-CTA-anchor fix and a corrected Last-updated date/sitemap lastmod (blog posts also got dateModified
