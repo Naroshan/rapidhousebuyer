@@ -34,7 +34,7 @@ own real audit and its own PDF, exactly as asked.
 - [x] get-started.html — audited 2026-12-19, see Log (critical finding: no Meta/TikTok pixel sitewide)
 - [x] valuation.html — audited 2026-12-19, see Log (flagged: Google Ads conversion event not fired here)
 - [x] thank-you.html — audited 2026-12-19, see Log (HEADLINE finding: page appears to be completely orphaned/unlinked anywhere in the codebase)
-- [ ] zh-cn/index.html
+- [x] zh-cn/index.html — audited 2026-12-19, see Log
 - [ ] zh-hk/index.html
 
 ### Old-template hub/company pages (12)
@@ -158,3 +158,25 @@ whatsapp_click tracking via a small inline listener, since this page has no dedi
 unlike the other 3 Properfy pages), 1 carries forward the GTM flag (not re-decided), 2 clean/N-A (noindex +
 no JSON-LD is correct here; meta description and the freshness-line N-A call are both fine as-is). Full
 writeup: seo-changelog-thank-you.pdf (sent to user).
+
+### 2026-12-19 — zh-cn/index.html
+Already the best-built page audited so far: real JSON-LD (LocalBusiness + BreadcrumbList + FAQPage matching
+its visible FAQ word-for-word), correct hreflang reciprocity, genuinely distinct content and its own
+Formspree-based lead form (not a clone of the English homepage). 7 findings. 5 applied: completed OG/Twitter
+tags + preconnect (same gap as every page so far); added a "Last updated" line (this page cites several
+dated market statistics — HM Land Registry/PlumPlot, Realyse/Hamptons, UK HPI — so a freshness signal is
+clearly warranted); added phone_click/whatsapp_click tracking for its 5 tel:/wa.me touchpoints (inline, no
+dedicated JS file); updated sitemap.xml's stale lastmod (2026-11-20 → today). 2 flagged, not applied: (a)
+same Google-Ads-conversion-event gap already flagged on valuation.html — this page's form fires generate_lead
+but not the AW-18112548315 conversion call, which may be entirely correct if this page's traffic isn't
+Google-Ads-driven, reinforcing this is one open question rather than a new one each time it recurs; (b)
+carries forward the GTM flag (not re-decided). 1 new, page-specific flag: the &lt;title&gt; (39 characters)
+may sit close to the practical SERP-truncation threshold for CJK text — not rewritten, since I'm less
+confident editing Chinese-market marketing copy to the same bar as my own English edits; flagged for native
+-fluency review instead of a guess. **Process note**: the first PDF build for this page rendered its quoted
+Chinese text as blank boxes — reportlab's default font has no CJK glyphs. Fixed by embedding the WenQuanYi
+Zen Hei TrueType font (found on this system at /usr/share/fonts/truetype/wqy/wqy-zenhei.ttc) rather than
+referencing a non-embedded CID font (which also failed, blanking the entire page in this environment's PDF
+preview) — verified by reading the rebuilt PDF back before sending. Future Chinese-content PDFs in this loop
+(zh-hk/index.html is next) should reuse this same embedded-font approach from the start. Full writeup:
+seo-changelog-zh-cn.pdf (sent to user).
