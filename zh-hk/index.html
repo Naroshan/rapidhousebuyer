@@ -199,6 +199,7 @@ gtag('config', 'GT-5MCNDKRF');
             <li><span class="ci"><i data-icon="mail"></i></span><div><strong>電郵</strong><a href="mailto:enquiries@rapidhousebuyer.co.uk">enquiries@rapidhousebuyer.co.uk</a></div></li>
           </ul>
           <p class="lead" style="text-align:center;font-size:.9rem">我們的報價通常為物業公開市場價值的75%–85%。這個價格換來的是速度、確定性，以及零中介費、零佣金。報價完全免費，您沒有任何義務接受。</p>
+          <p class="faint small" style="text-align:center;margin:0 0 .5rem;"><a class="inline" href="#" data-callback-open>不想填寫完整表格，或時間緊迫？點擊這裡，我們會盡快回電給您。</a></p>
           <form id="zhEnquiryForm" data-reveal style="margin-top:1.5rem">
             <input type="hidden" name="_subject" value="Chinese landing page lead (zh-HK, Traditional)">
             <input type="hidden" name="lead_source" value="zh-hk landing page – overseas new build">
@@ -379,5 +380,46 @@ gtag('config', 'GT-5MCNDKRF');
   }
 })();
 </script>
+<div class="flow-modal" id="rhb-callback-popup" hidden
+  data-i18n-sending="傳送中…"
+  data-i18n-error="提交失敗，請直接致電我們。"
+  data-i18n-thanks-eyebrow="感謝"
+  data-i18n-thanks-title="收到了。"
+  data-i18n-thanks-body="我們的團隊會在{when}與您聯繫。"
+  data-i18n-close="關閉"
+  data-i18n-when-asap="盡快"
+  data-i18n-when-morning="上午"
+  data-i18n-when-afternoon="下午"
+  data-i18n-when-evening="晚上"
+  data-i18n-when-fallback="稍後">
+  <div class="flow-modal__backdrop" data-callback-close></div>
+  <div class="flow-modal__panel" role="dialog" aria-modal="true" aria-label="請求回電" style="max-width:26rem;height:auto;">
+    <button type="button" class="flow-modal__close" data-callback-close aria-label="關閉">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+    </button>
+    <div style="padding:2rem" data-callback-body>
+      <p class="eyebrow">時間緊迫？</p>
+      <h2 style="font-weight:700;font-size:1.3rem;line-height:1.3;color:#18181b;margin:0 0 .5em;">不想填寫完整表格，或時間緊迫？</h2>
+      <p style="color:#4b5563;line-height:1.7;margin:0 0 1.5em;font-size:.95rem;">留下您的電話，我們會盡快回電給您，無需填寫完整表格。</p>
+      <form data-callback-form action="https://formspree.io/f/mwvjqywq" novalidate>
+        <input type="text" name="_gotcha" style="position:absolute;left:-9999px" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="fields">
+          <div class="field"><label for="zh-hk-cb-name">姓名</label><input type="text" id="zh-hk-cb-name" name="name" autocomplete="name"></div>
+          <div class="field"><label for="zh-hk-cb-phone">電話</label><input type="tel" id="zh-hk-cb-phone" name="phone" autocomplete="tel" inputmode="tel"></div>
+          <div class="field"><label for="zh-hk-cb-when">方便致電的時間</label>
+            <select id="zh-hk-cb-when" name="when">
+              <option value="ASAP">盡快</option>
+              <option value="Morning">上午</option>
+              <option value="Afternoon">下午</option>
+              <option value="Evening">晚上</option>
+            </select>
+          </div>
+        </div>
+        <p class="actions" style="margin-top:1.25rem"><button type="submit" class="btn btn-primary btn-lg">請求回電</button></p>
+      </form>
+    </div>
+  </div>
+</div>
+<script src="/js/rhb-callback.js"></script>
 </body>
 </html>
