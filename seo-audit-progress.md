@@ -31,9 +31,9 @@ own real audit and its own PDF, exactly as asked.
 
 ### Properfy family (6)
 - [x] index.html (homepage) — audited 2026-12-10, see Log
-- [ ] get-started.html
-- [ ] valuation.html
-- [ ] thank-you.html
+- [x] get-started.html — audited 2026-12-19, see Log (critical finding: no Meta/TikTok pixel sitewide)
+- [ ] valuation.html (nav "Auctions" link already added 2026-12-19, during get-started.html's audit — skip re-doing that specific item)
+- [ ] thank-you.html (nav "Auctions" link already added 2026-12-19, during get-started.html's audit — skip re-doing that specific item)
 - [ ] zh-cn/index.html
 - [ ] zh-hk/index.html
 
@@ -103,3 +103,21 @@ Full writeup: seo-changelog-homepage.pdf (sent to user). Fix commit: (added belo
 zh-hk)**: same GTM question, same missing "Last updated" line, same un-instrumented tel:/wa.me links (each
 page has its own JS, not shared via rhb-site.js) — check for these specifically rather than re-discovering
 from scratch.
+
+### 2026-12-19 — get-started.html
+**CRITICAL finding, sitewide, not just this page**: confirmed via a full-codebase search (zero matches for
+`fbq(`, `connect.facebook.net`, `ttq.`, `analytics.tiktok.com`) that there is no Meta Pixel and no TikTok Pixel
+anywhere on the site. This is the actual conversion page (gtag conversion/generate_lead calls fire in
+js/rhb-flow.js ~line 370) and there's no Meta/TikTok tracking call near them, nor a GTM container that could
+carry one indirectly. Since the Meta and TikTok ad campaigns went live, no conversion signal has reached
+either platform — their optimization has had nothing to learn from, reported conversions are almost certainly
+zero, and website-visitor retargeting audiences (need a base pixel, also absent) are very likely empty too.
+Google Ads conversion tracking is NOT affected — confirmed hardcoded directly via gtag, independent of GTM.
+**Not fixed**: needs the real Meta Pixel ID + TikTok Pixel ID from the user's own Events Manager dashboards —
+flagged to the user directly, not actioned on a guess.
+9 other findings: 5 applied (OG/Twitter tags added, preconnect added, "Auctions" nav link added here AND swept
+into valuation.html + thank-you.html since all 3 were missing it identically, phone_click tracking added to
+the 3 tel: fallback links in rhb-flow.js), 2 correctly marked N/A for this page (no "Last updated" line — no
+static content to date — and no keyword-targeting concerns — page is noindex, not keyword-mapped), 1 carries
+forward the GTM flag (already logged above, not re-decided), 1 clean result (meta description 111 chars, no
+fix needed). Full writeup: seo-changelog-get-started.pdf (sent to user).

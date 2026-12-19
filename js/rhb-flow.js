@@ -499,6 +499,14 @@
 		render(step);
 	});
 
+	/* Phone click tracking (the "call us instead" links rendered into the flow) */
+	d.addEventListener('click', function (e) {
+		var tel = e.target.closest && e.target.closest('a[href^="tel:"]');
+		if (!tel) return;
+		w.dataLayer = w.dataLayer || [];
+		w.dataLayer.push({ event: 'phone_click' });
+	});
+
 	var p = params();
 
 	if (p.view === 'plan') {
