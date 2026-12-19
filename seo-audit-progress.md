@@ -45,7 +45,7 @@ own real audit and its own PDF, exactly as asked.
 - [x] pages/about.html — audited 2026-12-19, see Log (fixed a visibly broken, mid-sentence-truncated meta description)
 - [x] pages/contact.html — audited 2026-12-19, see Log (added missing openingHoursSpecification)
 - [x] pages/faq.html — audited 2026-12-19, see Log (fixed 5 FAQPage schema answers to match fuller visible text)
-- [ ] pages/locations.html (dead CTA anchor + openingHoursSpecification already fixed 2026-12-19; still has NO "Last updated" line at all — a separate, genuine gap, add one when auditing this page properly)
+- [x] pages/locations.html — audited 2026-12-19, see Log (fixed a factually wrong "32 London boroughs" claim repeated in 5 places; actual count is 60)
 - [ ] pages/blog.html (dead CTA anchor + openingHoursSpecification already fixed 2026-12-19; still has NO "Last updated" line at all — same gap as locations.html)
 - [ ] pages/auctions.html (dead CTA anchor + Last-updated date + openingHoursSpecification already fixed 2026-12-19)
 - [ ] pages/privacy.html (dead CTA anchor + Last-updated date + openingHoursSpecification already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
@@ -299,9 +299,21 @@ verified with a stronger check than usual: confirmed each schema answer is a lit
 rendered page, not just that the JSON parses. Everything else clean (openingHoursSpecification already
 covered by the previous sitewide sweep). Full writeup: seo-changelog-faq.pdf (sent to user).
 
-**Note for the remaining 7 old-template hub/company pages + 5 blog posts + 404.html**: all already have
+### 2026-12-19 — pages/locations.html
+1 real factual finding, applied: the meta description, og:description, twitter:description, hero lead
+paragraph, and section heading all claimed "all 32 London boroughs" — but the actual area-pill grid lists 60
+items, counted directly, and most aren't boroughs at all (Acton, Angel, Balham, Brixton, Chelsea, Clapham,
+Dalston etc. are neighbourhoods within a borough). Matches what CLAUDE.md already correctly describes
+("~60 pages" of boroughs + notable sub-areas) — the page's own copy just never reflected that. Fixed all 5
+instances to "60 London boroughs and neighbourhoods"; left one other, already-accurate mention alone
+("all 32 boroughs, the City of London, and dozens of well-known neighbourhoods"). Also added the missing
+"Last updated" line (confirmed as a genuine gap during an earlier unit, not present before this). Separately
+verified the page's "60 M25-corridor towns" claim by counting town links across all 6 counties — that count
+is accurate, no fix needed there. Full writeup: seo-changelog-locations.pdf (sent to user).
+
+**Note for the remaining 6 old-template hub/company pages + 5 blog posts + 404.html**: all already have
 the dead-CTA-anchor fix and a corrected Last-updated date/sitemap lastmod (blog posts also got dateModified
 corrected) applied from this page's audit turn — don't re-do those specific items, just audit everything else
-each one still needs (content, keyword targeting, any page-specific schema gaps). pages/locations.html and
-pages/blog.html specifically have no "Last updated" line at all yet (a separate, pre-existing gap distinct
-from the staleness fix) — add one when auditing those two properly.
+each one still needs (content, keyword targeting, any page-specific schema gaps). pages/blog.html specifically
+still has no "Last updated" line at all yet (a separate, pre-existing gap distinct from the staleness fix,
+same gap already fixed on pages/locations.html above) — add one when auditing it properly.
