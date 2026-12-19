@@ -35,7 +35,7 @@ own real audit and its own PDF, exactly as asked.
 - [x] valuation.html — audited 2026-12-19, see Log (flagged: Google Ads conversion event not fired here)
 - [x] thank-you.html — audited 2026-12-19, see Log (HEADLINE finding: page appears to be completely orphaned/unlinked anywhere in the codebase)
 - [x] zh-cn/index.html — audited 2026-12-19, see Log
-- [ ] zh-hk/index.html
+- [x] zh-hk/index.html — audited 2026-12-19, see Log
 
 ### Old-template hub/company pages (12)
 - [ ] pages/services.html
@@ -180,3 +180,18 @@ referencing a non-embedded CID font (which also failed, blanking the entire page
 preview) — verified by reading the rebuilt PDF back before sending. Future Chinese-content PDFs in this loop
 (zh-hk/index.html is next) should reuse this same embedded-font approach from the start. Full writeup:
 seo-changelog-zh-cn.pdf (sent to user).
+
+### 2026-12-19 — zh-hk/index.html
+Same page, same template family as zh-cn/index.html (Traditional-script, HK-register copy; otherwise
+near-identical structure and the same real JSON-LD/hreflang/FAQ-match quality). Same 7 findings, same fixes:
+OG/Twitter/preconnect completed; "最後更新：2026年12月19日" freshness line added (Traditional-script); 5
+tel:/wa.me touchpoints instrumented with phone_click/whatsapp_click; sitemap.xml lastmod updated. Same 2
+flags: the Google-Ads-conversion-event question (grouped with the already-open flag, not a new decision) and
+the 39-character title possibly sitting close to the CJK SERP-truncation threshold (not rewritten, same
+native-fluency-review reasoning as zh-cn). GTM-ML5MZDK3 absence confirmed, carries forward. PDF built directly
+with the embedded-WQY-font fix from the start this time (no blank-box issue to debug). Full writeup:
+seo-changelog-zh-hk.pdf (sent to user).
+
+**The Properfy family (6 pages) is now fully audited**: index.html, get-started.html, valuation.html,
+thank-you.html, zh-cn/index.html, zh-hk/index.html all done. Moving to the 12 old-template hub/company pages
+next.

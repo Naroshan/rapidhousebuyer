@@ -31,6 +31,14 @@ gtag('config', 'GT-5MCNDKRF');
 <meta property="og:description" content="英國新樓市場承壓？我們以現金收購您的英國新樓，零費用，全程遠程辦理。">
 <meta property="og:url" content="https://rapidhousebuyer.co.uk/zh-hk/">
 <meta property="og:image" content="https://rapidhousebuyer.co.uk/favicon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@rapidhousebuyer">
+<meta name="twitter:title" content="海外業主快速出售英國新樓 | Rapid House Buyer">
+<meta name="twitter:description" content="英國新樓市場承壓？我們以現金收購您的英國新樓，零費用，全程遠程辦理。">
+<meta name="twitter:image" content="https://rapidhousebuyer.co.uk/favicon-512.png">
+<link rel="preconnect" href="https://www.googletagmanager.com">
 <link rel="stylesheet" href="/assets/properfy/css/main.css">
 <link rel="stylesheet" href="/assets/properfy/css/rhb-extra.css">
 <style>
@@ -83,6 +91,7 @@ gtag('config', 'GT-5MCNDKRF');
               <span class="line">或新加坡嗎？需要<em>緊急出售<svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 8.5C22 3 55 2.5 98 6"/></svg></em>您在英國的新樓嗎？</span>
             </h1>
             <p class="lead hero-sub">英國新樓市場正承受明顯壓力，許多新樓公寓的轉售價已低於當初的買入價。如果您想退出這項投資，請立即聯繫我們——我們非常樂意以現金直接收購您的物業，讓您乾淨利落地退出。</p>
+            <p style="font-size:.75rem;color:var(--fg-3);margin-top:-.5rem">最後更新：2026年12月19日</p>
             <div class="actions">
               <a class="btn btn-primary btn-lg" href="#offer">獲取免費現金報價<i data-icon="arrow"></i></a>
               <a class="btn btn-lg" href="https://wa.me/442071991698" target="_blank" rel="noopener">WhatsApp 諮詢</a>
@@ -332,6 +341,18 @@ gtag('config', 'GT-5MCNDKRF');
     if (a) a.addEventListener('click', function (e) { e.preventDefault(); localStorage.setItem('rhb_consent', 'all'); banner.classList.remove('visible'); });
     if (dcl) dcl.addEventListener('click', function (e) { e.preventDefault(); localStorage.setItem('rhb_consent', 'essential'); banner.classList.remove('visible'); });
   }
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a') : null;
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    window.dataLayer = window.dataLayer || [];
+    if (href.indexOf('tel:') === 0) {
+      window.dataLayer.push({ event: 'phone_click' });
+    } else if (href.indexOf('wa.me') !== -1) {
+      window.dataLayer.push({ event: 'whatsapp_click' });
+    }
+  });
 
   var form = document.getElementById('zhEnquiryForm');
   if (form) {
