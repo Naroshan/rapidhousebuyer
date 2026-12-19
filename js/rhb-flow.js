@@ -411,6 +411,10 @@
 			'<a class="btn btn-primary" href="tel:' + RHB.config.contact.phoneHref + '">' + icon('phone') + 'Call ' + RHB.config.contact.phone + '</a>' +
 			'<a class="btn" href="' + RHB.config.contact.whatsapp + '" target="_blank" rel="noopener">' + icon('wa') + 'WhatsApp Us</a>' +
 			'</div>' +
+			'<div class="notice wechat-block">' +
+			'<img class="wechat-qr" src="' + RHB.config.contact.wechatQr + '" alt="WeChat QR code" onerror="this.setAttribute(\'data-missing\',\'\')">' +
+			'<span><strong>Prefer WeChat?</strong> Scan the code, or <button type="button" class="wechat-copy-btn" data-wechat-copy="' + RHB.config.contact.wechat + '" aria-label="Copy WeChat ID">copy our ID</button> and add us — WeChat: ' + RHB.config.contact.wechat + '</span>' +
+			'</div>' +
 			'<p class="faint small"><a class="inline" href="/">← Back to homepage</a> &middot; <a class="inline" href="#" data-restart>Start a new enquiry</a></p>' +
 			'</div>';
 

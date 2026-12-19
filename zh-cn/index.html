@@ -193,11 +193,13 @@ gtag('config', 'GT-5MCNDKRF');
             <p class="lead">告诉我们您的情况，我们会尽快回复。所有咨询均严格保密。</p>
           </div>
           <ul class="contact" data-reveal style="justify-content:center;margin-bottom:2rem">
+            <li class="wechat-featured"><span class="ci"><i data-icon="chat"></i></span><div><strong>微信</strong><button type="button" class="wechat-value" data-wechat-copy="07757137797">07757 137 797</button></div></li>
             <li><span class="ci"><i data-icon="phone"></i></span><div><strong>英国电话</strong><a href="tel:+442071991698">+44 20 7199 1698</a></div></li>
             <li><span class="ci"><i data-icon="chat"></i></span><div><strong>WhatsApp</strong><a href="https://wa.me/447757137797" target="_blank" rel="noopener">+44 7757 137797</a></div></li>
             <li><span class="ci"><i data-icon="mail"></i></span><div><strong>电邮</strong><a href="mailto:enquiries@rapidhousebuyer.co.uk">enquiries@rapidhousebuyer.co.uk</a></div></li>
           </ul>
           <p class="lead" style="text-align:center;font-size:.9rem">我们的报价通常为物业公开市场价值的75%–85%。这个价格换来的是速度、确定性，以及零中介费、零佣金。报价完全免费，您没有任何义务接受。</p>
+          <p class="faint small" style="text-align:center;margin:0 0 .5rem;"><a class="inline" href="#" data-callback-open>不想填写完整表格，或时间紧迫？点击这里，我们会尽快回电给您。</a></p>
           <form id="zhEnquiryForm" data-reveal style="margin-top:1.5rem">
             <input type="hidden" name="_subject" value="Chinese landing page lead (zh-CN, Simplified)">
             <input type="hidden" name="lead_source" value="zh-cn landing page – overseas new build">
@@ -286,6 +288,7 @@ gtag('config', 'GT-5MCNDKRF');
   <footer id="footer">
     <div class="inner">
       <ul class="contact">
+        <li class="wechat-featured"><span class="ci"><i data-icon="chat"></i></span><div><strong>微信</strong><button type="button" class="wechat-value" data-wechat-copy="07757137797">07757 137 797</button></div></li>
         <li><span class="ci"><i data-icon="pin"></i></span><div><strong>地址</strong>30 St Mary Axe, London EC3A 8BF</div></li>
         <li><span class="ci"><i data-icon="phone"></i></span><div><strong>电话</strong><a href="tel:+442071991698">020 7199 1698</a></div></li>
         <li><span class="ci"><i data-icon="mail"></i></span><div><strong>邮箱</strong><a href="mailto:enquiries@rapidhousebuyer.co.uk">enquiries@rapidhousebuyer.co.uk</a></div></li>
@@ -320,6 +323,7 @@ gtag('config', 'GT-5MCNDKRF');
       <li><a href="/zh-hk/">繁體中文</a></li>
       <li><a href="/">English</a></li>
     </ul>
+    <p style="font-size:.8rem;color:#6b7280;margin:0 0 .75rem;">🗨️ 微信: 07757 137 797</p>
     <a class="btn btn-primary btn-block" href="#offer">获取免费现金报价<i data-icon="arrow"></i></a>
     <a href="#menu" class="close" aria-label="关闭菜单"><i data-icon="close"></i></a>
   </div>
@@ -376,5 +380,46 @@ gtag('config', 'GT-5MCNDKRF');
   }
 })();
 </script>
+<div class="flow-modal" id="rhb-callback-popup" hidden
+  data-i18n-sending="发送中…"
+  data-i18n-error="提交失败，请直接致电我们。"
+  data-i18n-thanks-eyebrow="感谢"
+  data-i18n-thanks-title="收到了。"
+  data-i18n-thanks-body="我们的团队会在{when}与您联系。"
+  data-i18n-close="关闭"
+  data-i18n-when-asap="尽快"
+  data-i18n-when-morning="上午"
+  data-i18n-when-afternoon="下午"
+  data-i18n-when-evening="晚上"
+  data-i18n-when-fallback="稍后">
+  <div class="flow-modal__backdrop" data-callback-close></div>
+  <div class="flow-modal__panel" role="dialog" aria-modal="true" aria-label="请求回电" style="max-width:26rem;height:auto;">
+    <button type="button" class="flow-modal__close" data-callback-close aria-label="关闭">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+    </button>
+    <div style="padding:2rem" data-callback-body>
+      <p class="eyebrow">时间紧迫？</p>
+      <h2 style="font-weight:700;font-size:1.3rem;line-height:1.3;color:#18181b;margin:0 0 .5em;">不想填写完整表格，或时间紧迫？</h2>
+      <p style="color:#4b5563;line-height:1.7;margin:0 0 1.5em;font-size:.95rem;">留下您的电话，我们会尽快回电给您，无需填写完整表格。</p>
+      <form data-callback-form action="https://formspree.io/f/mwvjqywq" novalidate>
+        <input type="text" name="_gotcha" style="position:absolute;left:-9999px" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="fields">
+          <div class="field"><label for="zh-cb-name">姓名</label><input type="text" id="zh-cb-name" name="name" autocomplete="name"></div>
+          <div class="field"><label for="zh-cb-phone">电话</label><input type="tel" id="zh-cb-phone" name="phone" autocomplete="tel" inputmode="tel"></div>
+          <div class="field"><label for="zh-cb-when">方便致电的时间</label>
+            <select id="zh-cb-when" name="when">
+              <option value="ASAP">越快越好</option>
+              <option value="Morning">上午</option>
+              <option value="Afternoon">下午</option>
+              <option value="Evening">晚上</option>
+            </select>
+          </div>
+        </div>
+        <p class="actions" style="margin-top:1.25rem"><button type="submit" class="btn btn-primary btn-lg">请求回电</button></p>
+      </form>
+    </div>
+  </div>
+</div>
+<script src="/js/rhb-callback.js"></script>
 </body>
 </html>

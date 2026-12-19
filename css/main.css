@@ -361,3 +361,16 @@ body.menu-visible #page-shade{content:'';position:fixed;inset:0;background:rgba(
   src: url('/assets/properfy/fonts/plus-jakarta-sans-latin-ext.woff2') format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
+
+/* ============================================================
+   WeChat contact point. WeChat has no click-to-chat deep link
+   the way wa.me gives WhatsApp, so its "value" slot is a button
+   that copies the ID instead of an <a href>. These rules just
+   strip default button chrome so it sits inline with the real
+   links around it (phone, WhatsApp, email) rather than looking
+   like a form control.
+   ============================================================ */
+.wechat-copy-btn{background:none;border:0;padding:0 0 0 .4em;margin:0;cursor:pointer;font-size:inherit;font-family:inherit;color:inherit;vertical-align:baseline;-webkit-appearance:none;appearance:none}
+.mobile-contact-bar__btn--wechat{background:#07C160;color:#fff;border:0;padding:0;-webkit-appearance:none;appearance:none}
+.wechat-qr{width:112px;height:112px;object-fit:contain;border-radius:12px;border:1px solid rgba(0,0,0,.08);background:#fff}
+.wechat-qr[data-missing]{display:none}

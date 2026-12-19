@@ -101,6 +101,14 @@
 
 	var OFFER_LOW = 0.75, OFFER_HIGH = 0.85;
 
+	// The single, real cash-offer percentage shown behind the "Fancy finding out what
+	// we would offer you?" button, once a visitor has given their contact details —
+	// kept as one named config value, separate from the OFFER_LOW/OFFER_HIGH range
+	// above (which is no longer shown unprompted), so it can be retuned on its own.
+	var OFFER_PERCENT = 0.75;
+
+	function round500(n) { return Math.round(n / 500) * 500; }
+
 	function round(n) { return Math.round(n / 1000) * 1000; }
 
 	function valuate(data) {
@@ -302,19 +310,27 @@
 			(isLeasehold && dd.serviceCharge ? '<div class="val-meta-item"><div class="val-meta-label">Service charge</div><div class="val-meta-value">£' + esc(dd.serviceCharge) + '/yr</div></div>' : '') +
 			'<div class="val-meta-item"><div class="val-meta-label">Postcode</div><div class="val-meta-value">' + esc(dd.postcode) + '</div></div>' +
 			'</div></div>' +
-			'<div class="offer-block">' +
-			'<div class="offer-label">' + icon('check') + ' Your Rapid House Buyer cash offer could be</div>' +
-			'<div class="offer-figure">' + money(r.offerLow) + ' – ' + money(r.offerHigh) + '</div>' +
-			'<p class="offer-note">We typically offer 75–85% of open market value, in exchange for a fast, certain, zero-fee sale — offer within 2 hours, exchange in as little as 24 hours.</p>' +
-			'</div>' +
 			(r.shortLease ?
 				'<div class="notice">' + icon('info') + '<span><strong>Short lease:</strong> with ' + esc(r.leaseYears) + ' years left, mortgage lenders get considerably more cautious and extending the lease gets markedly more expensive the shorter it runs — that’s already reflected in the estimate above. As a cash buyer, we can move forward regardless of lease length.</span></div>'
 				: '') +
 			'<div class="notice">' + icon('info') + '<span><strong>Worth knowing:</strong> this is an indicative estimate based on typical London/M25 prices for this property type, bedroom count, condition' + (isLeasehold ? ', tenure and remaining lease length' : ' and tenure') + ' — not a formal valuation or a live market lookup. Your in-house RICS survey gives you a precise, free figure with no obligation.</span></div>' +
-			renderLeadForm() +
+			'<div class="step-actions" data-offer-prompt><button type="button" class="btn btn-primary btn-lg">Fancy finding out what we would offer you?' + icon('arrow') + '</button></div>' +
+			'<div data-offer-reveal hidden>' + renderLeadForm() + '</div>' +
 			'</div>';
 
 		bindLeadForm();
+
+		var promptBtn = $('[data-offer-prompt] button', stage);
+		var reveal = $('[data-offer-reveal]', stage);
+		if (promptBtn && reveal) {
+			promptBtn.addEventListener('click', function () {
+				$('[data-offer-prompt]', stage).hidden = true;
+				reveal.hidden = false;
+				var first = $('input,select', reveal);
+				if (first) first.focus({ preventScroll: true });
+				reveal.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+			});
+		}
 	}
 
 	function renderLeadForm() {
@@ -392,6 +408,7 @@
 		}
 		fd.append('estimated_value', String(r.estimate));
 		fd.append('estimated_offer_range', money(r.offerLow) + ' - ' + money(r.offerHigh));
+		fd.append('offer_shown_to_customer', money(round500(r.estimate * OFFER_PERCENT)));
 		fd.append('source', 'Free Valuation Tool');
 		fd.append('_subject', 'New valuation enquiry — Rapid House Buyer (' + dd.postcode + ')');
 
@@ -412,7 +429,7 @@
 	/* ── Step: done ──────────────────────────────────────────────────────── */
 
 	function renderDone() {
-		var c = state.contact;
+		var c = state.contact, r = state.result;
 		var cfg = w.RHB.config.contact;
 		var hasContact = !!c.name;
 		stage.innerHTML =
@@ -422,9 +439,20 @@
 			'<p class="step-help">' + (hasContact
 				? 'A member of our team will call or WhatsApp you within 2 hours during business hours with your formal cash offer.'
 				: 'Whenever you’re ready for a formal, no-obligation cash offer, we’re here.') + '</p>' +
+			(hasContact && r ?
+				'<div class="offer-block">' +
+				'<div class="offer-label">' + icon('check') + ' Here’s what we could offer you today</div>' +
+				'<div class="offer-figure">' + money(round500(r.estimate * OFFER_PERCENT)) + '</div>' +
+				'<p class="offer-note">Subject to a formal, free RICS survey confirming the property — no obligation to accept, zero fees either way.</p>' +
+				'</div>'
+				: '') +
 			'<div class="actions">' +
 			'<a class="btn btn-primary" href="tel:' + cfg.phoneHref + '">' + icon('phone') + 'Call ' + cfg.phone + '</a>' +
 			'<a class="btn" href="' + cfg.whatsapp + '" target="_blank" rel="noopener">' + icon('wa') + 'WhatsApp Us</a>' +
+			'</div>' +
+			'<div class="notice wechat-block">' +
+			'<img class="wechat-qr" src="' + cfg.wechatQr + '" alt="WeChat QR code" onerror="this.setAttribute(\'data-missing\',\'\')">' +
+			'<span><strong>Prefer WeChat?</strong> Scan the code, or <button type="button" class="wechat-copy-btn" data-wechat-copy="' + cfg.wechat + '" aria-label="Copy WeChat ID">copy our ID</button> and add us — WeChat: ' + cfg.wechat + '</span>' +
 			'</div>' +
 			'<p class="faint small"><a class="inline" href="/">← Back to homepage</a> &middot; <a class="inline" href="#" data-restart>Value another property</a></p>' +
 			'</div>';

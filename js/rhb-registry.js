@@ -17,7 +17,9 @@
 			email: 'enquiries@rapidhousebuyer.co.uk',
 			phone: '020 7199 1698',
 			phoneHref: '+442071991698',
-			whatsapp: 'https://wa.me/447757137797'
+			whatsapp: 'https://wa.me/447757137797',
+			wechat: '07757137797',
+			wechatQr: '/images/wechat-qr.png'
 		}
 	};
 
