@@ -46,21 +46,21 @@ own real audit and its own PDF, exactly as asked.
 - [x] pages/contact.html — audited 2026-12-19, see Log (added missing openingHoursSpecification)
 - [x] pages/faq.html — audited 2026-12-19, see Log (fixed 5 FAQPage schema answers to match fuller visible text)
 - [x] pages/locations.html — audited 2026-12-19, see Log (fixed a factually wrong "32 London boroughs" claim repeated in 5 places; actual count is 60)
-- [ ] pages/blog.html (dead CTA anchor + openingHoursSpecification already fixed 2026-12-19; still has NO "Last updated" line at all — same gap as locations.html)
+- [x] pages/blog.html — audited 2026-12-19, see Log (fixed another mid-word-truncated meta description, same bug class as pages/about.html)
 - [ ] pages/auctions.html (dead CTA anchor + Last-updated date + openingHoursSpecification already fixed 2026-12-19)
-- [ ] pages/privacy.html (dead CTA anchor + Last-updated date + openingHoursSpecification already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
+- [ ] pages/privacy.html (dead CTA anchor + Last-updated date + openingHoursSpecification + truncated-description bug already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
 - [ ] pages/terms.html (dead CTA anchor + Last-updated date + openingHoursSpecification already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
 - [ ] pages/cookies.html (dead CTA anchor + Last-updated date + openingHoursSpecification already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
-- [ ] pages/complaints.html (dead CTA anchor + Last-updated date + openingHoursSpecification already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
+- [ ] pages/complaints.html (dead CTA anchor + Last-updated date + openingHoursSpecification + truncated-description bug already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
 
 ### Situation pages (7)
 - [ ] pages/repossession.html (openingHoursSpecification already fixed 2026-12-19 — not yet otherwise audited)
 - [ ] pages/probate.html (same note)
 - [ ] pages/landlords.html (same note)
-- [ ] pages/debt.html (same note)
-- [ ] pages/urgent-sale.html (same note)
-- [ ] pages/divorce.html (same note)
-- [ ] pages/relocation.html (same note)
+- [ ] pages/debt.html (openingHoursSpecification + truncated-description bug already fixed 2026-12-19 — not yet otherwise audited)
+- [ ] pages/urgent-sale.html (openingHoursSpecification already fixed 2026-12-19 — not yet otherwise audited)
+- [ ] pages/divorce.html (openingHoursSpecification + truncated-description bug already fixed 2026-12-19 — not yet otherwise audited)
+- [ ] pages/relocation.html (openingHoursSpecification + truncated-description bug already fixed 2026-12-19 — not yet otherwise audited)
 
 ### PPC landing pages (2, noindexed — audited for conversion/tracking, not organic SEO)
 - [ ] pages/ppc-repossession.html
@@ -310,6 +310,26 @@ instances to "60 London boroughs and neighbourhoods"; left one other, already-ac
 "Last updated" line (confirmed as a genuine gap during an earlier unit, not present before this). Separately
 verified the page's "60 M25-corridor towns" claim by counting town links across all 6 counties — that count
 is accurate, no fix needed there. Full writeup: seo-changelog-locations.pdf (sent to user).
+
+### 2026-12-19 — pages/blog.html
+Same bug class as pages/about.html: meta description, og:description and twitter:description were all
+truncated mid-word/mid-sentence ("...and landlord e..." / "...and landlord" with no ellipsis at all).
+Rewritten as a complete, accurate description using the site's own "Landlord Exit" terminology. Also added
+the missing "Last updated" line (confirmed genuine gap, same as pages/locations.html). Everything else
+clean — all 5 real blog posts correctly linked, openingHoursSpecification/CTA/tracking already covered.
+Full writeup: seo-changelog-blog-hub.pdf (sent to user).
+
+**SITEWIDE FIX: the same truncated-description bug found on 5 more pages.** Given this was now the second
+page with this exact defect class, checked every other not-yet-audited page's meta description for the same
+signature (ends in "...", or ends mid-word/mid-phone-number). Found it on 5 more: pages/privacy.html ("...under
+..."), pages/complaints.html ("...acknowledged ..."), pages/debt.html ("...Completely conf..."),
+pages/divorce.html ("...Zero f..."), pages/relocation.html ("...Call 02..." — cut off mid phone number). All 5
+had the identical broken text duplicated into og:description and twitter:description too. Rewritten all 15
+tags (3 per page × 5 pages) as complete, accurate descriptions based on each page's own real content.
+Verified: JSON-LD re-parses as valid JSON on all 5, zero remaining truncation markers, live Playwright check
+on all 5 shows zero overflow/errors. This fix is tracked separately from each page's own full individual audit
+(still pending for privacy/complaints/debt/divorce/relocation) — don't re-fix this specific item when auditing
+them properly later.
 
 **Note for the remaining 6 old-template hub/company pages + 5 blog posts + 404.html**: all already have
 the dead-CTA-anchor fix and a corrected Last-updated date/sitemap lastmod (blog posts also got dateModified
