@@ -480,11 +480,13 @@ Google Ads "Submit lead form" conversion action exists, it would need to read th
 in `js/rhb-flow.js` and `js/rhb-valuation.js`. Keep the event name in sync with whatever actually consumes it.
 
 ### Still to instrument (status as of the 2026-12-19 per-page SEO audit)
-- [x] phone_click / whatsapp_click — **done** on the 6 Properfy-family pages (`index.html`, `get-started.html`,
-      `valuation.html`, `thank-you.html`, `zh-cn/`, `zh-hk/`) via delegated dataLayer-push listeners added
-      during that audit. **Still not instrumented** on the ~1,051 older-template pages (hub/company pages,
-      situation pages, all location and combo pages, blog posts) — pending as the audit works through them;
-      see `seo-audit-progress.md`.
+- [x] phone_click / whatsapp_click — **done sitewide**. The 6 Properfy-family pages got their own delegated
+      dataLayer-push listeners (each has its own JS file). Every other page (hub/company pages, situation
+      pages, all 128 location pages, all 896 combo pages, blog posts — 1,049 of 1,057 files) shares one file,
+      `js/menu-toggle.js`, so a single delegated listener added there on 2026-12-19 (while auditing
+      `pages/services.html`) covers all of them at once — verified via Playwright on 5 pages spanning
+      different families (hub page, 2 location-page shapes, a situation page, a blog post), all firing
+      correctly with zero unexpected errors. No per-page or per-family repeat of this fix is needed.
 - [ ] scroll_depth (50%/75%/100%) — not yet instrumented anywhere
 - [ ] form_start (on first field focus) — not yet instrumented anywhere
 
