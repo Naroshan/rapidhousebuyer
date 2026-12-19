@@ -51,7 +51,7 @@ own real audit and its own PDF, exactly as asked.
 - [x] pages/privacy.html — audited 2026-12-19, see Log (fixed duplicated-brand og/twitter title; this turned out to be a sitewide fix across all 4 legal pages)
 - [x] pages/terms.html — audited 2026-12-19, see Log (fixed a real legal error: the page misnamed its own operating company)
 - [x] pages/cookies.html — audited 2026-12-19, see Log (HEADLINE: the policy's own consent claim is false as implemented — needs a business decision, not fixed)
-- [ ] pages/complaints.html (dead CTA anchor + Last-updated date + openingHoursSpecification + truncated-description bug + og/twitter-title dedup already fixed 2026-12-19; date bump reflects only the link fix, not a change to policy terms)
+- [x] pages/complaints.html — audited 2026-12-19, see Log (clean — 0 fixes needed, already correct)
 
 ### Situation pages (7)
 - [ ] pages/repossession.html (openingHoursSpecification already fixed 2026-12-19 — not yet otherwise audited)
@@ -375,9 +375,18 @@ likely unadapted boilerplate, not fixed since the real infrastructure (Netlify/F
 isn't visible from this codebase. No file changes this unit — everything else already covered by earlier
 sweeps. Full writeup: seo-changelog-cookies.pdf (sent to user).
 
-**Note for the remaining 6 old-template hub/company pages + 5 blog posts + 404.html**: all already have
+### 2026-12-19 — pages/complaints.html
+The last page in the old-template hub/company family (12 of 12 now done), and the cleanest: 0 findings.
+Correctly states the real operating company ("The LeadGenCo Ltd, company number 17274904" — the same
+fact pages/terms.html had wrong before this audit's fix), consistent FCA disclosure, specific and accurate
+complaint-response timeframes. Everything else already covered by earlier sweeps (schema, og/twitter title,
+CTA, tracking). Full writeup: seo-changelog-complaints.pdf (sent to user).
+
+**The old-template hub/company family (12 pages) is now fully audited**: services, how-it-works, about,
+contact, faq, locations, blog, auctions, privacy, terms, cookies, complaints all done. Moving to the 7
+situation pages next.
+
+**Note for the 5 blog posts + 404.html**: all already have
 the dead-CTA-anchor fix and a corrected Last-updated date/sitemap lastmod (blog posts also got dateModified
-corrected) applied from this page's audit turn — don't re-do those specific items, just audit everything else
-each one still needs (content, keyword targeting, any page-specific schema gaps). pages/blog.html specifically
-still has no "Last updated" line at all yet (a separate, pre-existing gap distinct from the staleness fix,
-same gap already fixed on pages/locations.html above) — add one when auditing it properly.
+corrected) applied earlier in this audit — don't re-do those specific items, just audit everything else each
+one still needs (content, keyword targeting, any page-specific schema gaps).
