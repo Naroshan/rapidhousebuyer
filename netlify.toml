@@ -1,3 +1,7 @@
 [[edge_functions]]
   path = "/*"
   function = "geo-gate"
+
+[[edge_functions]]
+  path = "/api/valuation-estimate"
+  function = "valuation-estimate"

@@ -26,21 +26,65 @@
 		'Studio': 0.55, '1 bedroom': 0.7, '2 bedrooms': 0.9,
 		'3 bedrooms': 1.0, '4 bedrooms': 1.25, '5+ bedrooms': 1.55
 	};
+	// Extended from the original 4-tier table (1.08/1.0/0.92/0.82) to the 5-tier
+	// scale PropertyData's finish_quality enum uses, keeping the same spread.
 	var CONDITION_MULT = {
-		'Excellent — recently renovated': 1.08,
-		'Good — well maintained': 1.0,
-		'Fair — some work needed': 0.92,
-		'Poor — significant work needed': 0.82
+		'Exceptional — luxury finish': 1.12,
+		'High — recently renovated': 1.05,
+		'Average — well maintained': 1.0,
+		'Below average — some work needed': 0.90,
+		'Unmodernised — needs full refurbishment': 0.78
 	};
 	var OFFER_PERCENT = 0.75;
 	function round(n) { return Math.round(n / 1000) * 1000; }
 	function roundOfferDown(n) { return Math.floor(n / 1000) * 1000; }
 	function money(n) { return '£' + Math.round(n).toLocaleString('en-GB'); }
-	function valuate(type, bedrooms, condition) {
+
+	// Local fallback formula — used only if the real PropertyData lookup below
+	// fails (network error, rate limit, service misconfigured, etc.) so a visitor
+	// is never left stuck on the valuation step.
+	function valuateFallback(type, bedrooms, condition) {
 		var base = BASE_VALUES[type] || 420000;
 		var bedMult = BEDROOM_MULT[bedrooms] || 1.0;
 		var condMult = CONDITION_MULT[condition] || 1.0;
 		return round(base * bedMult * condMult);
+	}
+
+	// Real valuation via PropertyData's get-sale-valuation model, proxied through
+	// netlify/edge-functions/valuation-estimate.js so the credit-metered API key
+	// never reaches the browser. Falls back to the local formula on any failure.
+	function fetchValuation(details) {
+		var payload = {
+			postcode: details.postcode,
+			property_type: TYPE_TO_API[details.type] || 'terraced_house',
+			bedrooms: BEDROOM_TO_INT[details.bedrooms] != null ? BEDROOM_TO_INT[details.bedrooms] : 3,
+			bathrooms: BATHROOM_TO_INT[details.bathrooms] || 1,
+			construction_date: CONSTRUCTION_TO_API[details.built] || '1914_2000',
+			finish_quality: CONDITION_TO_FINISH[details.condition] || 'average',
+			internal_area: details.area,
+			off_street_parking: PARKING_TO_INT[details.parking] != null ? PARKING_TO_INT[details.parking] : 0,
+			outdoor_space: OUTDOOR_TO_API[details.outdoor] || 'none'
+		};
+
+		var controller = w.AbortController ? new AbortController() : null;
+		var timer = controller ? w.setTimeout(function () { controller.abort(); }, 8000) : null;
+
+		return fetch('/api/valuation-estimate', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify(payload),
+			signal: controller ? controller.signal : undefined
+		}).then(function (res) {
+			if (timer) w.clearTimeout(timer);
+			if (!res.ok) throw new Error('bad status');
+			return res.json();
+		}).then(function (json) {
+			if (typeof json.estimate !== 'number') throw new Error('no estimate');
+			return { estimate: round(json.estimate), margin: json.margin, confidence: json.confidence, source: 'propertydata' };
+		}).catch(function () {
+			if (timer) w.clearTimeout(timer);
+			return { estimate: valuateFallback(details.type, details.bedrooms, details.condition), margin: null, confidence: null, source: 'fallback' };
+		});
 	}
 	function estimateFees(estimate) {
 		/* Estate agent ~1.5% + VAT, plus ~£1,500 legal — an estimate, labelled as such. */
@@ -128,7 +172,44 @@
 	];
 	var TYPES = ['Detached house', 'Semi-detached house', 'Terraced house', 'Flat / Apartment', 'Bungalow', 'Maisonette'];
 	var BEDROOMS = ['Studio', '1 bedroom', '2 bedrooms', '3 bedrooms', '4 bedrooms', '5+ bedrooms'];
-	var CONDITIONS = ['Excellent — recently renovated', 'Good — well maintained', 'Fair — some work needed', 'Poor — significant work needed'];
+	var BATHROOM_OPTIONS = ['1', '2', '3', '4', '5+'];
+	var CONDITIONS = [
+		'Exceptional — luxury finish',
+		'High — recently renovated',
+		'Average — well maintained',
+		'Below average — some work needed',
+		'Unmodernised — needs full refurbishment'
+	];
+	var CONSTRUCTION_DATES = ['Built before 1914', 'Built 1914–2000', 'Built after 2000'];
+	var PARKING_OPTIONS = ['None', '1 space', '2 spaces', '3+ spaces'];
+	var OUTDOOR_OPTIONS = ['None', 'Balcony or terrace', 'Garden', 'Large garden'];
+
+	// Form-label -> PropertyData API value lookups (assets/concept-a/js/flow.js's
+	// own GET-style local fallback formula below uses the form labels directly and
+	// doesn't need these; only the real /api/valuation-estimate call does).
+	var BEDROOM_TO_INT = { 'Studio': 0, '1 bedroom': 1, '2 bedrooms': 2, '3 bedrooms': 3, '4 bedrooms': 4, '5+ bedrooms': 5 };
+	var BATHROOM_TO_INT = { '1': 1, '2': 2, '3': 3, '4': 4, '5+': 5 };
+	var PARKING_TO_INT = { 'None': 0, '1 space': 1, '2 spaces': 2, '3+ spaces': 3 };
+	var CONSTRUCTION_TO_API = { 'Built before 1914': 'pre_1914', 'Built 1914–2000': '1914_2000', 'Built after 2000': '2000_onwards' };
+	var CONDITION_TO_FINISH = {
+		'Exceptional — luxury finish': 'very_high',
+		'High — recently renovated': 'high',
+		'Average — well maintained': 'average',
+		'Below average — some work needed': 'below_average',
+		'Unmodernised — needs full refurbishment': 'unmodernised'
+	};
+	var OUTDOOR_TO_API = { 'None': 'none', 'Balcony or terrace': 'balcony_terrace', 'Garden': 'garden', 'Large garden': 'garden_very_large' };
+
+	// PropertyData's property_type enum has no bungalow/maisonette option, so these
+	// two map to the closest real type (most UK bungalows are detached; a
+	// maisonette is a multi-level flat) rather than skip the real API entirely —
+	// flagged to the visitor on the valuation-result screen (TYPE_APPROXIMATED).
+	var TYPE_TO_API = {
+		'Detached house': 'detached_house', 'Semi-detached house': 'semi-detached_house',
+		'Terraced house': 'terraced_house', 'Flat / Apartment': 'flat',
+		'Bungalow': 'detached_house', 'Maisonette': 'flat'
+	};
+	var TYPE_APPROXIMATED = { 'Bungalow': 'detached houses', 'Maisonette': 'flats' };
 
 	function esc(s) {
 		return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -226,7 +307,16 @@
 			'<div class="ca-field"><label for="d-type">Property type</label><select id="d-type">' + options(TYPES, 'Select type') + '</select></div>' +
 			'<div class="ca-fields-2col">' +
 			'<div class="ca-field"><label for="d-beds">Bedrooms</label><select id="d-beds">' + options(BEDROOMS, 'Select') + '</select></div>' +
-			'<div class="ca-field"><label for="d-cond">Condition</label><select id="d-cond">' + options(CONDITIONS, 'Select') + '</select></div>' +
+			'<div class="ca-field"><label for="d-baths">Bathrooms</label><select id="d-baths">' + options(BATHROOM_OPTIONS, 'Select') + '</select></div>' +
+			'</div>' +
+			'<div class="ca-field"><label for="d-cond">Condition / finish</label><select id="d-cond">' + options(CONDITIONS, 'Select') + '</select></div>' +
+			'<div class="ca-fields-2col">' +
+			'<div class="ca-field"><label for="d-built">When was it built?</label><select id="d-built">' + options(CONSTRUCTION_DATES, 'Select') + '</select></div>' +
+			'<div class="ca-field"><label for="d-area">Internal floor area (sq ft)</label><input type="number" id="d-area" min="300" step="1" placeholder="e.g. 850"></div>' +
+			'</div>' +
+			'<div class="ca-fields-2col">' +
+			'<div class="ca-field"><label for="d-parking">Off-street parking</label><select id="d-parking">' + options(PARKING_OPTIONS, 'Select') + '</select></div>' +
+			'<div class="ca-field"><label for="d-outdoor">Outdoor space</label><select id="d-outdoor">' + options(OUTDOOR_OPTIONS, 'Select') + '</select></div>' +
 			'</div>' +
 			'<div class="ca-field"><label>What\u2019s prompting the sale? <span style="font-weight:500;color:var(--text-muted)">(optional)</span></label>' +
 			'<div class="ca-pill-group" role="group" aria-label="Situation">' +
@@ -247,18 +337,48 @@
 		stage.querySelector('[data-next]').addEventListener('click', function () {
 			var type = stage.querySelector('#d-type').value;
 			var beds = stage.querySelector('#d-beds').value;
+			var baths = stage.querySelector('#d-baths').value;
 			var cond = stage.querySelector('#d-cond').value;
+			var built = stage.querySelector('#d-built').value;
+			var areaVal = stage.querySelector('#d-area').value;
+			var parking = stage.querySelector('#d-parking').value;
+			var outdoor = stage.querySelector('#d-outdoor').value;
+			var area = parseInt(areaVal, 10);
 			var errorEl = stage.querySelector('[data-form-error]');
-			if (!type || !beds || !cond) {
-				errorEl.textContent = 'Please answer all three questions so we can give you an accurate estimate.';
+
+			if (!type || !beds || !baths || !cond || !built || !parking || !outdoor) {
+				errorEl.textContent = 'Please answer every question so we can give you an accurate estimate.';
 				errorEl.hidden = false;
 				return;
 			}
-			state.type = type; state.bedrooms = beds; state.condition = cond;
-			state.estimate = valuate(type, beds, cond);
-			state.fees = estimateFees(state.estimate);
-			state.step = 3;
-			render();
+			if (!areaVal || isNaN(area) || area < 300) {
+				errorEl.textContent = 'Please enter the internal floor area in square feet (300 or more) \u2014 an approximate figure is fine.';
+				errorEl.hidden = false;
+				stage.querySelector('#d-area').focus();
+				return;
+			}
+			errorEl.hidden = true;
+
+			state.type = type; state.bedrooms = beds; state.bathrooms = baths;
+			state.condition = cond; state.built = built; state.area = area;
+			state.parking = parking; state.outdoor = outdoor;
+
+			var btn = stage.querySelector('[data-next]');
+			var orig = btn.textContent;
+			btn.disabled = true; btn.textContent = 'Getting your valuation\u2026';
+
+			fetchValuation(state).then(function (result) {
+				state.estimate = result.estimate;
+				state.estimateMargin = result.margin;
+				state.estimateSource = result.source;
+				state.fees = estimateFees(state.estimate);
+				state.step = 3;
+				render();
+			}).catch(function () {
+				btn.disabled = false; btn.textContent = orig;
+				errorEl.textContent = 'Something went wrong getting your valuation. Please try again, or call us on ' + CONTACT.phone + '.';
+				errorEl.hidden = false;
+			});
 		});
 	}
 
@@ -269,6 +389,7 @@
 			'<p class="ca-eyebrow">Step 3 of 5 &middot; ' + esc(state.postcode) + '</p>' +
 			'<h1>Your home is worth around</h1>' +
 			'<p class="ca-value-figure">' + money(state.estimate) + '</p>' +
+			(TYPE_APPROXIMATED[state.type] ? '<p class="ca-flow-help" style="margin-top:-.5rem">Based on comparable ' + esc(TYPE_APPROXIMATED[state.type]) + ' nearby \u2014 we don\u2019t yet have a model specific to ' + esc(state.type.toLowerCase()) + '.</p>' : '') +
 			'<p>Based on recent sales near ' + esc(state.postcode) + '. Want to know what we\u2019d pay, today, in cash?</p>' +
 			'<div class="ca-flow-actions">' +
 			'<button type="button" class="btn btn-primary btn-lg" data-reveal-offer>Fancy finding out what we\u2019d offer you?</button>' +
