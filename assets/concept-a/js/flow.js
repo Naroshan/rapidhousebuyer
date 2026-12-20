@@ -54,6 +54,65 @@
 		whatsapp: 'https://wa.me/447757137797', wechat: '07757137797'
 	};
 
+	// How long an accepted offer stays open before it needs re-confirming.
+	var OFFER_EXPIRY_DAYS = 14;
+	function formatUkDate(date) {
+		return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+	}
+	var DISCLAIMER_SHORT = 'Indicative only, not a contractual commitment. Not FCA regulated — please seek independent legal and financial advice.';
+	var DISCLAIMER_FULL = [
+		'This is an indicative cash offer based on the information you provided and is not a contractual commitment to buy. It is valid for ' + OFFER_EXPIRY_DAYS + ' days from the date shown above.',
+		'The final figure is confirmed only after a free, no-obligation RICS-accredited survey of the property, and the sale becomes binding only once a formal contract is signed by both parties.',
+		'Rapid House Buyer (a trading style of The LeadGenCo Ltd, company number 17274904) is not regulated by the Financial Conduct Authority. We strongly encourage you to seek independent legal and financial advice before accepting any offer.'
+	];
+
+	function downloadOfferPdf(s) {
+		var J = w.jspdf && w.jspdf.jsPDF;
+		if (!J) { w.alert('Sorry, the PDF generator didn\u2019t load. Please call or WhatsApp us and we\u2019ll send your offer summary directly.'); return; }
+		var doc = new J({ unit: 'pt', format: 'a4' });
+		var left = 56, width = 483, y = 64;
+
+		doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.setTextColor('#0b5d6b');
+		doc.text('Rapid House Buyer', left, y); y += 22;
+		doc.setFontSize(13); doc.setTextColor('#122024');
+		doc.text('Cash offer summary', left, y); y += 28;
+
+		doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor('#4b5d61');
+		doc.text('Issued ' + formatUkDate(new Date()) + '  \u00b7  Property: ' + (s.postcode || '') + ', ' + (s.type || ''), left, y); y += 28;
+
+		function row(label, value, bold) {
+			doc.setFont('helvetica', bold ? 'bold' : 'normal');
+			doc.setTextColor(bold ? '#0b5d6b' : '#122024');
+			doc.setFontSize(bold ? 13 : 11);
+			doc.text(label, left, y);
+			doc.text(value, left + width, y, { align: 'right' });
+			y += bold ? 24 : 20;
+		}
+		doc.setDrawColor('#e3e9ea'); doc.line(left, y - 12, left + width, y - 12); y += 6;
+		row('Estimated market value', money(s.estimate));
+		row('Fees and costs you avoid (est.)', '~' + money(s.fees));
+		doc.setDrawColor('#e3e9ea'); doc.line(left, y - 12, left + width, y - 12); y += 6;
+		row('Our cash offer', money(s.offer), true);
+		y += 12;
+
+		doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor('#1d0b05');
+		doc.text('Valid until ' + formatUkDate(s.offerExpiryDate), left, y); y += 28;
+
+		doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor('#4b5d61');
+		DISCLAIMER_FULL.forEach(function (para) {
+			var lines = doc.splitTextToSize(para, width);
+			doc.text(lines, left, y);
+			y += lines.length * 13 + 8;
+		});
+
+		y += 10;
+		doc.setDrawColor('#e3e9ea'); doc.line(left, y, left + width, y); y += 20;
+		doc.setFontSize(9); doc.setTextColor('#4b5d61');
+		doc.text('30 St Mary Axe, London EC3A 8BF  \u00b7  ' + CONTACT.phone + '  \u00b7  enquiries@rapidhousebuyer.co.uk', left, y);
+
+		doc.save('Rapid-House-Buyer-cash-offer-' + (s.postcode || '').replace(/\s+/g, '') + '.pdf');
+	}
+
 	var POSTCODE_RE = /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i;
 	var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -321,6 +380,7 @@
 			'<p class="ca-honesty-line">Cash buyers typically pay 75–85% of market value. In return you get speed, certainty and no fees.</p>';
 
 		stage.querySelector('[data-accept]').addEventListener('click', function () {
+			state.offerExpiryDate = new Date(Date.now() + OFFER_EXPIRY_DAYS * 86400000);
 			track('offer_accepted', { source_page: 'get-started', postcode: state.postcode, offer: state.offer });
 			state.step = 6;
 			render();
@@ -339,12 +399,18 @@
 			'<p class="ca-eyebrow">Almost there</p>' +
 			'<h1>Book your free survey</h1>' +
 			'<p>We\u2019ll call to confirm within the hour.</p>' +
+			'<div class="ca-note-box">Your cash offer of <strong>' + money(state.offer) + '</strong> is valid until <strong>' + formatUkDate(state.offerExpiryDate) + '</strong>. ' + DISCLAIMER_SHORT + '</div>' +
 			'<div class="ca-field"><label for="s-date">Preferred survey date</label><input type="date" id="s-date" min="' + tomorrow + '"></div>' +
 			'<div class="ca-field"><label for="s-time">Preferred time</label><select id="s-time">' +
 			options(['Morning (9am\u201312pm)', 'Afternoon (12pm\u20134pm)', 'Evening (4pm\u20137pm)']) +
 			'</select></div>' +
 			'<p class="ca-field-error" data-form-error hidden></p>' +
-			'<div class="ca-flow-actions"><button type="button" class="btn btn-primary btn-lg" data-book>Confirm survey time</button></div>';
+			'<div class="ca-flow-actions">' +
+			'<button type="button" class="btn btn-primary btn-lg" data-book>Confirm survey time</button>' +
+			'<button type="button" class="btn btn-outline btn-lg" data-download-pdf>Download your offer summary (PDF)</button>' +
+			'</div>';
+
+		stage.querySelector('[data-download-pdf]').addEventListener('click', function () { downloadOfferPdf(state); });
 
 		stage.querySelector('[data-book]').addEventListener('click', function () {
 			var dateVal = stage.querySelector('#s-date').value;
@@ -369,9 +435,12 @@
 						'<h1>Your survey is booked</h1>' +
 						'<p>We\u2019ll call to confirm within the hour. In the meantime, you can reach us any time:</p>' +
 						'<div class="ca-flow-actions">' +
+						'<button type="button" class="btn btn-primary btn-lg" data-download-pdf>Download your offer summary (PDF)</button>' +
 						'<a class="btn btn-outline btn-lg" href="tel:' + CONTACT.phoneHref + '" data-track="call_clicked">Call ' + CONTACT.phone + '</a>' +
 						'<a class="btn btn-outline btn-lg" href="' + CONTACT.whatsapp + '" target="_blank" rel="noopener" data-track="whatsapp_clicked">WhatsApp us</a>' +
-						'</div>';
+						'</div>' +
+						'<p class="ca-honesty-line">Offer valid until ' + formatUkDate(state.offerExpiryDate) + '. ' + DISCLAIMER_SHORT + '</p>';
+					stage.querySelector('[data-download-pdf]').addEventListener('click', function () { downloadOfferPdf(state); });
 				} else {
 					btn.disabled = false; btn.textContent = 'Confirm survey time';
 					errorEl.textContent = 'Something went wrong. Please call us on ' + CONTACT.phone + ' to confirm instead.';
