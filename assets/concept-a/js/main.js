@@ -208,7 +208,7 @@
 
 		/* ── Hero headline A/B test ─────────────────────────────
 		   A: "Sell your home for cash, on your timeline"
-		   B: "Know your cash price in 2 hours"              ──── */
+		   B: "Know your cash price instantly"                ──── */
 		var headline = document.querySelector('[data-hero-headline]');
 		if (headline) {
 			var variant = localStorage.getItem('rhb_hero_variant');
