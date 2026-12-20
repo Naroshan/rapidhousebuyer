@@ -312,7 +312,8 @@
 			'<div class="ca-field"><label for="d-cond">Condition / finish</label><select id="d-cond">' + options(CONDITIONS, 'Select') + '</select></div>' +
 			'<div class="ca-fields-2col">' +
 			'<div class="ca-field"><label for="d-built">When was it built?</label><select id="d-built">' + options(CONSTRUCTION_DATES, 'Select') + '</select></div>' +
-			'<div class="ca-field"><label for="d-area">Internal floor area (sq ft)</label><input type="number" id="d-area" min="300" step="1" placeholder="e.g. 850"></div>' +
+			'<div class="ca-field"><label for="d-area">Internal floor area (sq ft)</label><input type="number" id="d-area" min="300" step="1" placeholder="e.g. 850">' +
+			'<p class="ca-bubble">Don\u2019t know the exact number? Don\u2019t worry \u2014 your best guess is perfectly fine.</p></div>' +
 			'</div>' +
 			'<div class="ca-fields-2col">' +
 			'<div class="ca-field"><label for="d-parking">Off-street parking</label><select id="d-parking">' + options(PARKING_OPTIONS, 'Select') + '</select></div>' +

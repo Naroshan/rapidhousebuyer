@@ -268,6 +268,16 @@ body:has(.ca-cookie.visible) .wa-float, body:has(.ca-cookie.visible) .ca-mobile-
 .ca-field input:focus, .ca-field select:focus { border-color: var(--teal); }
 .ca-field input[aria-invalid="true"] { border-color: #c0392b; }
 .ca-field-error { color: #c0392b; font-size: .8rem; margin: .35em 0 0; }
+.ca-bubble {
+  position: relative; margin: .6rem 0 0; padding: .6em .85em;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  font-size: .82rem; font-weight: 600; color: var(--text-muted);
+}
+.ca-bubble::before {
+  content: ''; position: absolute; top: -6px; left: 18px; width: 10px; height: 10px;
+  background: var(--surface); border-left: 1px solid var(--border); border-top: 1px solid var(--border);
+  transform: rotate(45deg);
+}
 .ca-fields-2col { display: grid; gap: 1rem; grid-template-columns: 1fr; }
 @media (min-width: 540px) { .ca-fields-2col { grid-template-columns: 1fr 1fr; } }
 .ca-pill-group { display: flex; flex-wrap: wrap; gap: .6rem; }
