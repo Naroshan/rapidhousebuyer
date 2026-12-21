@@ -22,10 +22,10 @@ in-conversation memory alone.
 - [x] pages/faq.html
 
 ### Wave 2
-- [ ] pages/services.html
-- [ ] pages/auctions.html
-- [ ] valuation.html
-- [ ] thank-you.html
+- [x] pages/services.html
+- [x] pages/auctions.html
+- [x] valuation.html
+- [x] thank-you.html
 
 ### Wave 3
 - [ ] pages/locations.html
@@ -78,6 +78,57 @@ own task once the hand-authored wave is done and reviewed.
 
 (Each wave's entry: what was converted, any content-fidelity notes, any fixes
 needed.)
+
+### Wave 2 — all 4 done (2026-12-21)
+
+Converted services.html, auctions.html, valuation.html, thank-you.html. All
+four forks correctly sourced chrome from index.html this time (the Wave 1
+bug fix held — no drift found on re-verification).
+
+- services.html, auctions.html: straightforward content rebuilds, all
+  JSON-LD/facts verified byte-identical to pre-conversion content.
+  auctions.html gained its own `assets/concept-a/js/auctions.js` for its
+  on-page enquiry form (same Formspree endpoint/pattern as listing.js).
+- thank-you.html: the live Google Ads conversion-tracking script
+  (`AW-18112548315/...`) was verified byte-identical to the original,
+  untouched — this page converts money, so this got extra scrutiny.
+- valuation.html: this one also required rewriting `js/rhb-valuation.js`'s
+  rendered-markup template strings (not its logic/state machine) from old
+  CSS classes to Concept A ones, since that script drives the page's
+  embedded estimate tool. Two real bugs were found and fixed in the
+  process, both verified via a full live-browser click-through of all 5
+  tool stages (form → generating → results → lead-reveal → done):
+  1. The progress bar's `--p` CSS custom property was being set as a bare
+     0–1 fraction, but the CSS consumes it as a `<percentage>` — invalid
+     values were silently falling back to a hardcoded 10% width regardless
+     of actual progress. Fixed in rhb-valuation.js to emit `NN%`.
+  2. `.ca-flow-card` (the white card component) never set its own text
+     color, so when valuation.html became the first page to nest it inside
+     `.ca-hero` (a dark-background, white-text section) for its static
+     "sample estimate" preview, two of its three value cells inherited
+     invisible white-on-white text. Fixed by giving `.ca-flow-card` an
+     explicit `color: var(--text)` in main.css — confirmed via regression
+     check this is a no-op (not a visual change) everywhere else the class
+     is already used (get-started.html, list-your-property.html,
+     register-buyer.html, auctions.html all sit on plain light backgrounds,
+     not inside `.ca-hero`).
+  Both bugs were invisible to static analysis (tag-balance, CSS-class-
+  existence, JSON-LD diffing) and were only caught by actually clicking
+  through the live tool in a browser — a reminder that pages with real
+  interactive JS (not just chrome + static content) need a browser-level
+  check before being considered verified, not just the structural checks
+  that sufficed for Wave 1.
+- Separately, while verifying this wave, found and fixed a sitewide
+  analytics bug unrelated to any specific page: `assets/concept-a/js/main.js`
+  (loaded on every page) hardcoded `source_page: 'homepage'` in its 3
+  tracking calls, instead of reporting the actual page — meaning every
+  click/postcode-submit event tracked via the shared script has been
+  mislabeled since it was written, including on pages already live on
+  `main` (list-your-property.html, register-buyer.html). Fixed with a small
+  `currentPageSlug()` helper derived from the URL, matching the slug
+  convention every page-specific script (flow.js, listing.js, etc.) already
+  uses. Verified in a live browser: faq.html now correctly reports
+  `source_page: "faq"`, index.html still correctly reports `"homepage"`.
 
 ### Wave 1 — all 4 done (2026-12-21)
 

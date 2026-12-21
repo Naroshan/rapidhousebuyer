@@ -296,7 +296,7 @@ body:has(.ca-cookie.visible) .wa-float, body:has(.ca-cookie.visible) .ca-mobile-
 .ca-flow-section { background: var(--surface); min-height: 60vh; padding: 2.5rem 0 4rem; }
 .ca-flow-progress { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; max-width: 560px; margin: 0 auto 2rem; }
 .ca-flow-progress span { display: block; height: 100%; background: var(--orange); width: var(--p, 10%); transition: width .3s ease; }
-.ca-flow-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-card); padding: 2rem; max-width: 560px; margin: 0 auto; }
+.ca-flow-card { background: #fff; color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 2rem; max-width: 560px; margin: 0 auto; }
 .ca-flow-card h1 { font-size: 1.5rem; }
 .ca-flow-help { color: var(--text-muted); font-size: .95rem; }
 .ca-flow-actions { margin-top: 1.5rem; display: flex; flex-direction: column; gap: .8rem; }
@@ -371,3 +371,14 @@ body:has(.ca-cookie.visible) .wa-float, body:has(.ca-cookie.visible) .ca-mobile-
 .ca-link-pills a { display: inline-block; padding: .5em 1em; background: #fff; border: 1px solid var(--border); border-radius: 9999px; font-size: .85rem; font-weight: 600; color: var(--text); text-decoration: none; }
 .ca-link-pills a:hover { border-color: var(--teal); color: var(--teal); }
 .ca-link-pills a.ca-link-pills__more { background: var(--surface); border-color: var(--teal); color: var(--teal); }
+
+/* ── Valuation-flow extras (valuation.html's own js/rhb-valuation.js stage
+       machine — step fade, loading mark, consent checkbox, reassurance list) ── */
+.ca-flow-card .step { transition: opacity .17s ease; }
+.ca-flow-card .step.is-leaving { opacity: 0; }
+.ca-loading-mark { width: 56px; height: 56px; margin: 0 auto; display: block; fill: none; stroke: var(--teal); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; animation: ca-pulse 1.1s ease-in-out infinite alternate; }
+@keyframes ca-pulse { from { opacity: .35; } to { opacity: 1; } }
+.ca-check { display: flex; align-items: flex-start; gap: .6em; font-size: .85rem; color: var(--text-muted); cursor: pointer; margin: 1rem 0; }
+.ca-check input { margin-top: .2em; flex-shrink: 0; width: 18px; height: 18px; }
+.ca-reassure { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; font-size: .82rem; font-weight: 600; color: var(--text-muted); }
+.ca-reassure li::before { content: '\2713'; color: var(--teal); margin-right: .4em; font-weight: 800; }

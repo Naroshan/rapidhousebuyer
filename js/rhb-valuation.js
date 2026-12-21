@@ -20,20 +20,6 @@
 	}
 	var reduceMotion = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-	var ICONS = {
-		arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
-		back: '<path d="M19 12H5M11 18l-6-6 6-6"/>',
-		check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-		lock: '<rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
-		info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/>',
-		phone: '<path d="M5 3.5h3.5l1.5 4.5-2.2 1.4a11 11 0 0 0 5.8 5.8l1.4-2.2 4.5 1.5V18a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 5.5a2 2 0 0 1 2-2z"/>',
-		wa: '<path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" fill="currentColor" stroke="none"/>'
-	};
-	function icon(name, cls) {
-		var isWa = name === 'wa';
-		return '<svg class="i i-' + name + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (isWa ? 0 : 1.9) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICONS[name] || ICONS.info) + '</svg>';
-	}
-
 	/* ── Valuation formula ───────────────────────────────────────────────────
 	   Indicative London/M25 base prices (RHB's actual coverage area, not a
 	   generic UK-wide average) x a bedroom-count multiplier x a condition
@@ -162,7 +148,10 @@
 		if (!bar) return;
 		var i = SEQ.indexOf(current);
 		var p = (i + 1) / SEQ.length;
-		bar.style.setProperty('--p', Math.max(0.08, p));
+		// --p is consumed by CSS as a <percentage> (width: var(--p, 10%)); a bare
+		// 0–1 fraction has no unit, so the declaration would be invalid and fall
+		// back to width's initial value instead of the var() fallback.
+		bar.style.setProperty('--p', (Math.max(0.08, p) * 100) + '%');
 	}
 
 	function go(step, opts) {
@@ -190,8 +179,8 @@
 	}
 
 	function stepHead(title, help) {
-		return '<p class="eyebrow">Free instant valuation</p><h1 class="step-title" tabindex="-1">' + title + '</h1>' +
-			(help ? '<p class="step-help">' + help + '</p>' : '');
+		return '<p class="ca-eyebrow">Free instant valuation</p><h1 class="step-title" tabindex="-1">' + title + '</h1>' +
+			(help ? '<p class="ca-flow-help">' + help + '</p>' : '');
 	}
 
 	/* ── Step: form ──────────────────────────────────────────────────────── */
@@ -202,36 +191,38 @@
 			'<div class="step">' +
 			stepHead('Tell us about your property', 'A few quick details — we’ll use them to work out an indicative value and what we could offer for it.') +
 			'<form novalidate data-valuation-form>' +
-			'<div class="fields">' +
-			'<div class="field"><label for="v-postcode">Postcode</label><input type="text" id="v-postcode" name="postcode" autocomplete="postal-code" placeholder="e.g. SW11 4NQ" maxlength="10" value="' + esc(dd.postcode) + '"></div>' +
-			'<div class="field half"><label for="v-bedrooms">Bedrooms</label><select id="v-bedrooms" name="bedrooms"><option value="">Select</option>' +
+			'<div class="ca-field"><label for="v-postcode">Postcode</label><input type="text" id="v-postcode" name="postcode" autocomplete="postal-code" placeholder="e.g. SW11 4NQ" maxlength="10" value="' + esc(dd.postcode) + '"></div>' +
+			'<div class="ca-fields-2col">' +
+			'<div class="ca-field"><label for="v-bedrooms">Bedrooms</label><select id="v-bedrooms" name="bedrooms"><option value="">Select</option>' +
 			['Studio', '1 bedroom', '2 bedrooms', '3 bedrooms', '4 bedrooms', '5+ bedrooms'].map(function (o) {
 				return '<option' + (dd.bedrooms === o ? ' selected' : '') + '>' + o + '</option>';
 			}).join('') + '</select></div>' +
-			'<div class="field half"><label for="v-bathrooms">Bathrooms</label><select id="v-bathrooms" name="bathrooms"><option value="">Select</option>' +
+			'<div class="ca-field"><label for="v-bathrooms">Bathrooms</label><select id="v-bathrooms" name="bathrooms"><option value="">Select</option>' +
 			['1 bathroom', '2 bathrooms', '3+ bathrooms'].map(function (o) {
 				return '<option' + (dd.bathrooms === o ? ' selected' : '') + '>' + o + '</option>';
 			}).join('') + '</select></div>' +
-			'<div class="field"><label for="v-type">Property type</label><select id="v-type" name="type"><option value="">Select type</option>' +
+			'</div>' +
+			'<div class="ca-field"><label for="v-type">Property type</label><select id="v-type" name="type"><option value="">Select type</option>' +
 			['Detached house', 'Semi-detached house', 'Terraced house', 'Flat / Apartment', 'Bungalow', 'Maisonette'].map(function (o) {
 				return '<option' + (dd.type === o ? ' selected' : '') + '>' + o + '</option>';
 			}).join('') + '</select></div>' +
-			'<div class="field"><label for="v-condition">Condition</label><select id="v-condition" name="condition"><option value="">Select condition</option>' +
+			'<div class="ca-field"><label for="v-condition">Condition</label><select id="v-condition" name="condition"><option value="">Select condition</option>' +
 			['Excellent — recently renovated', 'Good — well maintained', 'Fair — some work needed', 'Poor — significant work needed'].map(function (o) {
 				return '<option' + (dd.condition === o ? ' selected' : '') + '>' + o + '</option>';
 			}).join('') + '</select></div>' +
-			'<div class="field"><label for="v-tenure">Tenure</label><select id="v-tenure" name="tenure" data-tenure-select><option value="">Select tenure</option>' +
+			'<div class="ca-field"><label for="v-tenure">Tenure</label><select id="v-tenure" name="tenure" data-tenure-select><option value="">Select tenure</option>' +
 			['Freehold', 'Leasehold', 'Share of freehold'].map(function (o) {
 				return '<option' + (dd.tenure === o ? ' selected' : '') + '>' + o + '</option>';
 			}).join('') + '</select></div>' +
+			'<div data-leasehold-fields style="display:none">' +
+			'<div class="ca-field"><label for="v-lease-years">Years left on the lease</label><input type="number" id="v-lease-years" name="leaseYears" inputmode="numeric" min="0" max="999" placeholder="e.g. 95" value="' + esc(dd.leaseYears) + '"></div>' +
+			'<div class="ca-fields-2col">' +
+			'<div class="ca-field"><label for="v-ground-rent">Ground rent <span style="font-weight:500;color:var(--text-muted)">(£/year)</span></label><input type="number" id="v-ground-rent" name="groundRent" inputmode="numeric" min="0" placeholder="e.g. 250" value="' + esc(dd.groundRent) + '"></div>' +
+			'<div class="ca-field"><label for="v-service-charge">Service charge <span style="font-weight:500;color:var(--text-muted)">(£/year)</span></label><input type="number" id="v-service-charge" name="serviceCharge" inputmode="numeric" min="0" placeholder="e.g. 1800" value="' + esc(dd.serviceCharge) + '"></div>' +
 			'</div>' +
-			'<div class="fields" data-leasehold-fields style="display:none">' +
-			'<div class="field"><label for="v-lease-years">Years left on the lease</label><input type="number" id="v-lease-years" name="leaseYears" inputmode="numeric" min="0" max="999" placeholder="e.g. 95" value="' + esc(dd.leaseYears) + '"></div>' +
-			'<div class="field half"><label for="v-ground-rent">Ground rent <span class="opt">(£/year)</span></label><input type="number" id="v-ground-rent" name="groundRent" inputmode="numeric" min="0" placeholder="e.g. 250" value="' + esc(dd.groundRent) + '"></div>' +
-			'<div class="field half"><label for="v-service-charge">Service charge <span class="opt">(£/year)</span></label><input type="number" id="v-service-charge" name="serviceCharge" inputmode="numeric" min="0" placeholder="e.g. 1800" value="' + esc(dd.serviceCharge) + '"></div>' +
 			'</div>' +
-			'<div class="step-actions"><button type="submit" class="btn btn-primary btn-lg">Get My Free Valuation' + icon('arrow') + '</button></div>' +
-			'<p class="faint small">' + icon('lock') + ' Your data is never shared. No credit check, no obligation.</p>' +
+			'<div class="ca-flow-actions"><button type="submit" class="btn btn-primary btn-lg">Get My Free Valuation</button></div>' +
+			'<p style="font-size:.82rem;color:var(--text-muted);margin-top:1rem">Your data is never shared. No credit check, no obligation.</p>' +
 			'</form></div>';
 
 		var tenureSel = $('[data-tenure-select]', stage);
@@ -272,9 +263,9 @@
 
 	function renderGenerating() {
 		stage.innerHTML =
-			'<div class="step building" role="status" aria-live="polite">' +
-			'<svg class="mark-loop" viewBox="0 0 100 100" aria-hidden="true"><path class="roofline__path" d="M16,80 L50,18 L84,80 M32,92 L68,92"/></svg>' +
-			'<p data-msg>' + GEN_STEPS[0] + '</p></div>';
+			'<div class="step" style="text-align:center;padding:2rem 0" role="status" aria-live="polite">' +
+			'<svg class="ca-loading-mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M16,80 L50,18 L84,80 M32,92 L68,92"/></svg>' +
+			'<p data-msg style="margin-top:1rem;color:var(--text-muted);font-weight:600">' + GEN_STEPS[0] + '</p></div>';
 
 		state.result = valuate(state.data);
 
@@ -298,25 +289,23 @@
 		var isLeasehold = dd.tenure === 'Leasehold' || dd.tenure === 'Share of freehold';
 		stage.innerHTML =
 			'<div class="step">' +
-			'<p class="eyebrow">Your estimate is ready</p>' +
+			'<p class="ca-eyebrow">Your estimate is ready</p>' +
 			'<h1 class="step-title" tabindex="-1">Here’s what your property could be worth</h1>' +
-			'<div class="val-block">' +
-			'<div class="val-label">Indicative open-market value</div>' +
-			'<div class="val-figure">' + money(r.estimate) + '</div>' +
-			'<div class="val-range">Typical range: ' + money(r.rangeLow) + ' – ' + money(r.rangeHigh) + '</div>' +
-			'<div class="val-meta">' +
-			'<div class="val-meta-item"><div class="val-meta-label">Property type</div><div class="val-meta-value">' + esc(dd.type) + '</div></div>' +
-			'<div class="val-meta-item"><div class="val-meta-label">Bedrooms</div><div class="val-meta-value">' + esc(dd.bedrooms) + '</div></div>' +
-			'<div class="val-meta-item"><div class="val-meta-label">Tenure</div><div class="val-meta-value">' + esc(dd.tenure || 'Freehold') + (isLeasehold ? ' (' + esc(r.leaseYears) + ' yrs left)' : '') + '</div></div>' +
-			(isLeasehold && dd.groundRent ? '<div class="val-meta-item"><div class="val-meta-label">Ground rent</div><div class="val-meta-value">£' + esc(dd.groundRent) + '/yr</div></div>' : '') +
-			(isLeasehold && dd.serviceCharge ? '<div class="val-meta-item"><div class="val-meta-label">Service charge</div><div class="val-meta-value">£' + esc(dd.serviceCharge) + '/yr</div></div>' : '') +
-			'<div class="val-meta-item"><div class="val-meta-label">Postcode</div><div class="val-meta-value">' + esc(dd.postcode) + '</div></div>' +
-			'</div></div>' +
+			'<p class="ca-value-figure">' + money(r.estimate) + '</p>' +
+			'<p class="ca-flow-help" style="margin-top:-.5rem">Typical range: ' + money(r.rangeLow) + ' – ' + money(r.rangeHigh) + '</p>' +
+			'<ul class="ca-breakdown">' +
+			'<li><span class="label">Property type</span><span>' + esc(dd.type) + '</span></li>' +
+			'<li><span class="label">Bedrooms</span><span>' + esc(dd.bedrooms) + '</span></li>' +
+			'<li><span class="label">Tenure</span><span>' + esc(dd.tenure || 'Freehold') + (isLeasehold ? ' (' + esc(r.leaseYears) + ' yrs left)' : '') + '</span></li>' +
+			(isLeasehold && dd.groundRent ? '<li><span class="label">Ground rent</span><span>£' + esc(dd.groundRent) + '/yr</span></li>' : '') +
+			(isLeasehold && dd.serviceCharge ? '<li><span class="label">Service charge</span><span>£' + esc(dd.serviceCharge) + '/yr</span></li>' : '') +
+			'<li><span class="label">Postcode</span><span>' + esc(dd.postcode) + '</span></li>' +
+			'</ul>' +
 			(r.shortLease ?
-				'<div class="notice">' + icon('info') + '<span><strong>Short lease:</strong> with ' + esc(r.leaseYears) + ' years left, mortgage lenders get considerably more cautious and extending the lease gets markedly more expensive the shorter it runs — that’s already reflected in the estimate above. As a cash buyer, we can move forward regardless of lease length.</span></div>'
+				'<div class="ca-note-box"><strong>Short lease:</strong> with ' + esc(r.leaseYears) + ' years left, mortgage lenders get considerably more cautious and extending the lease gets markedly more expensive the shorter it runs — that’s already reflected in the estimate above. As a cash buyer, we can move forward regardless of lease length.</div>'
 				: '') +
-			'<div class="notice">' + icon('info') + '<span><strong>Worth knowing:</strong> this is an indicative estimate based on typical London/M25 prices for this property type, bedroom count, condition' + (isLeasehold ? ', tenure and remaining lease length' : ' and tenure') + ' — not a formal valuation or a live market lookup. Your in-house RICS survey gives you a precise, free figure with no obligation.</span></div>' +
-			'<div class="step-actions" data-offer-prompt><button type="button" class="btn btn-primary btn-lg">Fancy finding out what we would offer you?' + icon('arrow') + '</button></div>' +
+			'<div class="ca-note-box"><strong>Worth knowing:</strong> this is an indicative estimate based on typical London/M25 prices for this property type, bedroom count, condition' + (isLeasehold ? ', tenure and remaining lease length' : ' and tenure') + ' — not a formal valuation or a live market lookup. Your in-house RICS survey gives you a precise, free figure with no obligation.</div>' +
+			'<div class="ca-flow-actions" data-offer-prompt><button type="button" class="btn btn-primary btn-lg">Fancy finding out what we would offer you?</button></div>' +
 			'<div data-offer-reveal hidden>' + renderLeadForm() + '</div>' +
 			'</div>';
 
@@ -338,21 +327,21 @@
 	function renderLeadForm() {
 		var c = state.contact;
 		return (
-			'<div class="lead-block">' +
+			'<div>' +
 			'<h3>Get your full cash offer</h3>' +
 			'<p>Leave your details and a member of our team will call or WhatsApp within 2 hours with a formal, no-obligation cash offer.</p>' +
 			'<form novalidate data-lead-form>' +
 			'<input type="text" name="_gotcha" style="position:absolute;left:-9999px" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-			'<div class="fields">' +
-			'<div class="field"><label for="v-name">Full name</label><input type="text" id="v-name" name="name" autocomplete="name" value="' + esc(c.name || '') + '"></div>' +
-			'<div class="field half"><label for="v-phone">Phone</label><input type="tel" id="v-phone" name="phone" autocomplete="tel" inputmode="tel" value="' + esc(c.phone || '') + '"></div>' +
-			'<div class="field half"><label for="v-email">Email <span class="opt">(optional)</span></label><input type="email" id="v-email" name="email" autocomplete="email" inputmode="email" value="' + esc(c.email || '') + '"></div>' +
+			'<div class="ca-field"><label for="v-name">Full name</label><input type="text" id="v-name" name="name" autocomplete="name" value="' + esc(c.name || '') + '"></div>' +
+			'<div class="ca-fields-2col">' +
+			'<div class="ca-field"><label for="v-phone">Phone</label><input type="tel" id="v-phone" name="phone" autocomplete="tel" inputmode="tel" value="' + esc(c.phone || '') + '"></div>' +
+			'<div class="ca-field"><label for="v-email">Email <span style="font-weight:500;color:var(--text-muted)">(optional)</span></label><input type="email" id="v-email" name="email" autocomplete="email" inputmode="email" value="' + esc(c.email || '') + '"></div>' +
 			'</div>' +
-			'<label class="check"><input type="checkbox" name="consent"' + (c.consent ? ' checked' : '') + '><span>I consent to Rapid House Buyer contacting me about this enquiry. Read our <a class="inline" href="/pages/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>' +
-			'<div class="step-actions" style="margin-top:1.25rem"><button type="submit" class="btn btn-primary btn-lg">Send Me My Cash Offer' + icon('arrow') + '</button></div>' +
-			'<ul class="reassure"><li>' + icon('check') + 'Free, no obligation</li><li>' + icon('check') + 'No credit check</li><li>' + icon('check') + 'Never sold or shared</li></ul>' +
+			'<label class="ca-check"><input type="checkbox" name="consent"' + (c.consent ? ' checked' : '') + '><span>I consent to Rapid House Buyer contacting me about this enquiry. Read our <a href="/pages/privacy" target="_blank" rel="noopener" style="color:var(--teal);font-weight:700">Privacy Policy</a>.</span></label>' +
+			'<div class="ca-flow-actions"><button type="submit" class="btn btn-primary btn-lg">Send Me My Cash Offer</button></div>' +
+			'<ul class="ca-reassure"><li>Free, no obligation</li><li>No credit check</li><li>Never sold or shared</li></ul>' +
 			'</form>' +
-			'<button type="button" class="lead-skip" data-skip-lead>No thanks, just the estimate</button>' +
+			'<button type="button" class="link-muted" data-skip-lead style="display:block;margin:1rem auto 0">No thanks, just the estimate</button>' +
 			'</div>'
 		);
 	}
@@ -373,16 +362,16 @@
 			c.consent = el.consent.checked;
 
 			$$('[aria-invalid]', form).forEach(function (x) { x.removeAttribute('aria-invalid'); });
-			$$('.field-error', form).forEach(function (x) { x.remove(); });
+			$$('.ca-field-error', form).forEach(function (x) { x.remove(); });
 			var ok = true;
 			function fail(input, msg, after) {
 				ok = false;
 				input.setAttribute('aria-invalid', 'true');
-				(after || input).insertAdjacentHTML('afterend', '<p class="field-error">' + msg + '</p>');
+				(after || input).insertAdjacentHTML('afterend', '<p class="ca-field-error">' + msg + '</p>');
 			}
 			if (!c.name) fail(el.name, 'Please tell us your name.');
 			if (c.phone.replace(/\D/g, '').length < 10) fail(el.phone, 'Please add a phone number we can reach you on.');
-			if (!c.consent) fail(el.consent, 'We need your OK to be in touch about this enquiry.', el.consent.closest('.check'));
+			if (!c.consent) fail(el.consent, 'We need your OK to be in touch about this enquiry.', el.consent.closest('.ca-check'));
 			if (!ok) { $('[aria-invalid="true"]', form).focus(); return; }
 			submitLead();
 		});
@@ -420,7 +409,7 @@
 			.then(function (result) {
 				if (result.error) {
 					if (btn) { btn.disabled = false; btn.textContent = 'Send Me My Cash Offer'; }
-					$('[data-lead-form]', stage).insertAdjacentHTML('beforeend', '<p class="field-error">We couldn’t send that just now. Please check your connection and try again, or call us on <a class="inline" href="tel:' + w.RHB.config.contact.phoneHref + '">' + w.RHB.config.contact.phone + '</a>.</p>');
+					$('[data-lead-form]', stage).insertAdjacentHTML('beforeend', '<p class="ca-field-error">We couldn’t send that just now. Please check your connection and try again, or call us on <a href="tel:' + w.RHB.config.contact.phoneHref + '" style="color:var(--teal);font-weight:700">' + w.RHB.config.contact.phone + '</a>.</p>');
 					return;
 				}
 				if (w.gtag) { w.gtag('event', 'generate_lead', { event_category: 'Lead' }); }
@@ -436,27 +425,25 @@
 		var hasContact = !!c.name;
 		stage.innerHTML =
 			'<div class="step">' +
-			'<div class="done-top"><span class="ok-chip">' + icon('check') + (hasContact ? 'Enquiry received' : 'Estimate complete') + '</span></div>' +
+			'<p class="ca-eyebrow">' + (hasContact ? 'Enquiry received' : 'Estimate complete') + '</p>' +
 			'<h1 class="step-title" tabindex="-1">' + (hasContact ? 'Thank you' + (c.name ? ', ' + esc(c.name.split(' ')[0]) : '') + '.' : 'All done.') + '</h1>' +
-			'<p class="step-help">' + (hasContact
+			'<p class="ca-flow-help">' + (hasContact
 				? 'A member of our team will call or WhatsApp you within 2 hours during business hours with your formal cash offer.'
 				: 'Whenever you’re ready for a formal, no-obligation cash offer, we’re here.') + '</p>' +
 			(hasContact && r ?
-				'<div class="offer-block">' +
-				'<div class="offer-label">' + icon('check') + ' Here’s what we could offer you today</div>' +
-				'<div class="offer-figure">' + money(roundOfferDown(r.estimate * OFFER_PERCENT)) + '</div>' +
-				'<p class="offer-note">Subject to a formal, free RICS survey confirming the property — no obligation to accept, zero fees either way.</p>' +
-				'</div>'
+				'<p class="ca-eyebrow" style="margin-top:1.5rem">Here’s what we could offer you today</p>' +
+				'<p class="ca-offer-figure">' + money(roundOfferDown(r.estimate * OFFER_PERCENT)) + '</p>' +
+				'<p style="color:var(--text-muted);font-size:.9rem">Subject to a formal, free RICS survey confirming the property — no obligation to accept, zero fees either way.</p>'
 				: '') +
-			'<div class="actions">' +
-			'<a class="btn btn-primary" href="tel:' + cfg.phoneHref + '">' + icon('phone') + 'Call ' + cfg.phone + '</a>' +
-			'<a class="btn" href="' + cfg.whatsapp + '" target="_blank" rel="noopener">' + icon('wa') + 'WhatsApp Us</a>' +
+			'<div class="ca-flow-actions">' +
+			'<a class="btn btn-primary btn-lg" href="tel:' + cfg.phoneHref + '">Call ' + cfg.phone + '</a>' +
+			'<a class="btn btn-outline btn-lg" href="' + cfg.whatsapp + '" target="_blank" rel="noopener">WhatsApp Us</a>' +
 			'</div>' +
-			'<div class="notice wechat-block">' +
-			'<img class="wechat-qr" src="' + cfg.wechatQr + '" alt="WeChat QR code" onerror="this.setAttribute(\'data-missing\',\'\')">' +
-			'<span><strong>Prefer WeChat?</strong> Scan the code, or <button type="button" class="wechat-copy-btn" data-wechat-copy="' + cfg.wechat + '" aria-label="Copy WeChat ID">copy our ID</button> and add us — WeChat: ' + cfg.wechat + '</span>' +
+			'<div class="ca-note-box">' +
+			'<img src="' + cfg.wechatQr + '" alt="WeChat QR code" width="90" height="90" style="display:block;margin-bottom:.6rem" onerror="this.style.display=\'none\'">' +
+			'<span>Prefer WeChat? Scan the code, or <button type="button" class="link-muted" data-wechat-copy="' + cfg.wechat + '" aria-label="Copy WeChat ID">copy our ID</button> and add us — WeChat: ' + cfg.wechat + '</span>' +
 			'</div>' +
-			'<p class="faint small"><a class="inline" href="/">← Back to homepage</a> &middot; <a class="inline" href="#" data-restart>Value another property</a></p>' +
+			'<p style="font-size:.85rem;color:var(--text-muted);text-align:center;margin-top:1.25rem"><a href="/" style="color:var(--teal);font-weight:700">← Back to homepage</a> &middot; <a href="#" data-restart style="color:var(--teal);font-weight:700">Value another property</a></p>' +
 			'</div>';
 
 		$('[data-restart]', stage).addEventListener('click', function (e) {

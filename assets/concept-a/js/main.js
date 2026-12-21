@@ -11,6 +11,18 @@
 		window.dataLayer.push(data);
 	};
 
+	/* Short page slug for source_page, matching the literal slugs every
+	   page-specific script hardcodes (e.g. flow.js uses 'get-started',
+	   listing.js uses 'list-your-property'). main.js loads on every page
+	   sitewide, so unlike those single-page scripts it can't hardcode one
+	   value — this derives the equivalent slug from the URL instead. */
+	function currentPageSlug() {
+		var path = window.location.pathname.replace(/^\/+|\/+$/g, '').replace(/\.html$/i, '');
+		if (!path) return 'homepage';
+		var parts = path.split('/');
+		return parts[parts.length - 1];
+	}
+
 	var POSTCODE_RE = /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i;
 
 	document.addEventListener('DOMContentLoaded', function () {
@@ -93,7 +105,7 @@
 					return;
 				}
 				clearError();
-				rhbTrack('postcode_submitted', { source_page: 'homepage', intent: intent });
+				rhbTrack('postcode_submitted', { source_page: currentPageSlug(), intent: intent });
 				if (cfg.target) {
 					e.preventDefault();
 					window.location.href = cfg.target + '?postcode=' + encodeURIComponent(val.toUpperCase()) + '&intent=' + encodeURIComponent(intent);
@@ -188,7 +200,7 @@
 			if (!btn) return;
 			e.preventDefault();
 			var id = btn.getAttribute('data-wechat-copy') || '07757137797';
-			rhbTrack('wechat_clicked', { source_page: 'homepage' });
+			rhbTrack('wechat_clicked', { source_page: currentPageSlug() });
 			if (btn.dataset.copying) return;
 			btn.dataset.copying = '1';
 			var original = btn.hasAttribute('data-orig-label') ? btn.getAttribute('data-orig-label') : btn.textContent;
@@ -209,7 +221,7 @@
 		document.addEventListener('click', function (e) {
 			var el = e.target.closest ? e.target.closest('[data-track]') : null;
 			if (!el) return;
-			rhbTrack(el.getAttribute('data-track'), { source_page: 'homepage' });
+			rhbTrack(el.getAttribute('data-track'), { source_page: currentPageSlug() });
 		});
 
 		/* ── Hero headline A/B test ─────────────────────────────
