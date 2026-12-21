@@ -5,3 +5,7 @@
 [[edge_functions]]
   path = "/api/valuation-estimate"
   function = "valuation-estimate"
+
+[[edge_functions]]
+  path = "/api/valuation-report-data"
+  function = "valuation-report-data"

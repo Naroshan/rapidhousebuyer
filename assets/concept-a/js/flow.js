@@ -92,6 +92,31 @@
 		return Math.round((agent + 1500) / 100) * 100;
 	}
 
+	// Fetches comparable-sale and live-SDLT data for the Valuation Report PDF
+	// (assets/concept-a/js/valuation-report.js). Same never-rejects pattern as
+	// fetchValuation above: on any failure, resolves with empty/null data so
+	// the report still generates (its own rendering already handles missing
+	// comparables/SDLT gracefully) rather than blocking the download.
+	function fetchReportData(s) {
+		var controller = w.AbortController ? new AbortController() : null;
+		var timer = controller ? w.setTimeout(function () { controller.abort(); }, 8000) : null;
+		return fetch('/api/valuation-report-data', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ postcode: s.postcode, estimate: s.estimate }),
+			signal: controller ? controller.signal : undefined
+		}).then(function (res) {
+			if (timer) w.clearTimeout(timer);
+			if (!res.ok) throw new Error('bad status');
+			return res.json();
+		}).then(function (json) {
+			return { comparables: Array.isArray(json.comparables) ? json.comparables : [], sdlt: json.sdlt || null };
+		}).catch(function () {
+			if (timer) w.clearTimeout(timer);
+			return { comparables: [], sdlt: null };
+		});
+	}
+
 	var FORM_ENDPOINT = 'https://formspree.io/f/mwvjqywq';
 	var CONTACT = {
 		phone: '020 7199 1698', phoneHref: '+442071991698',
@@ -496,6 +521,7 @@
 			'<div class="ca-flow-actions">' +
 			'<button type="button" class="btn btn-primary btn-lg" data-accept>Accept and book my survey</button>' +
 			'<p class="ca-flow-help" style="text-align:center;margin:-.5rem 0 0">Not binding until you sign. Final figure confirmed after a free survey.</p>' +
+			'<button type="button" class="btn btn-outline btn-lg" data-download-report>Download your Valuation Report (PDF)</button>' +
 			'<button type="button" class="btn btn-outline btn-lg" data-talk>Talk it through with us first</button>' +
 			'<a class="link-muted" style="text-align:center" href="/pages/auctions">Prefer to try auction? See how it works</a>' +
 			'</div>' +
@@ -509,6 +535,26 @@
 		});
 		stage.querySelector('[data-talk]').addEventListener('click', function () {
 			openCallbackPopup(true);
+		});
+		stage.querySelector('[data-download-report]').addEventListener('click', function () {
+			var btn = stage.querySelector('[data-download-report]');
+			var originalLabel = btn.textContent;
+			btn.disabled = true; btn.textContent = 'Preparing your report\u2026';
+			fetchReportData(state).then(function (reportData) {
+				var ref = w.RHB_generateValuationReportPdf ? w.RHB_generateValuationReportPdf(state, reportData) : null;
+				btn.disabled = false; btn.textContent = originalLabel;
+				if (!ref) return;
+				// Same real Formspree lead endpoint every other form on the site uses —
+				// there is no HubSpot integration anywhere in this codebase (confirmed
+				// across the whole project), so this cannot create an actual tagged
+				// HubSpot contact/deal yet. The 'event' field below at least makes this
+				// submission identifiable in the inbox until that integration exists.
+				submitLead({
+					name: state.firstName, mobile: state.mobile, email: state.email, postcode: state.postcode,
+					estimate: money(state.estimate), offer: money(state.offer), event: 'valuation-report-download', reference: ref
+				}, 'Valuation Report downloaded \u2014 Rapid House Buyer (' + state.postcode + ')');
+				track('valuation_report_downloaded', { source_page: 'get-started', postcode: state.postcode, reference: ref });
+			});
 		});
 
 		armOfferScreenTriggers();
