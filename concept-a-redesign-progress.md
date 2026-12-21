@@ -34,10 +34,10 @@ in-conversation memory alone.
 - [x] zh-hk/index.html
 
 ### Wave 4 — legal (simpler pages)
-- [ ] pages/privacy.html
-- [ ] pages/terms.html
-- [ ] pages/cookies.html
-- [ ] pages/complaints.html
+- [x] pages/privacy.html
+- [x] pages/terms.html
+- [x] pages/cookies.html
+- [x] pages/complaints.html
 
 ### Wave 5 — PPC landing pages (real paid traffic, noindexed)
 - [ ] pages/ppc-repossession.html
@@ -78,6 +78,44 @@ own task once the hand-authored wave is done and reviewed.
 
 (Each wave's entry: what was converted, any content-fidelity notes, any fixes
 needed.)
+
+### Wave 4 — all 4 done (2026-12-21)
+
+Converted the 4 legal pages: privacy, terms, cookies, complaints. All built
+with the same legal-text-preservation discipline as a 1,000-link directory
+page — every clause extracted and diffed programmatically against the
+pre-conversion file, never retyped by hand.
+
+- **Confirmed clean** (nothing invented, nothing altered): all 4 pages'
+  legal/policy text is verbatim-identical to the pre-conversion originals,
+  with the sole intentional change being the "Last updated" date bump.
+- **cookies.html contains the known false consent-gating claim** CLAUDE.md
+  already documents ("Analytics cookies are only set with your consent" —
+  not true; the gtag snippet fires unconditionally sitewide). Preserved
+  verbatim, not silently fixed — this is a business/compliance decision,
+  not a redesign task. Needs a decision: rewrite the policy to match
+  reality, or build real consent-gating.
+- **complaints.html confirmed to name no redress scheme or ombudsman
+  anywhere** (grepped for Ombudsman/Redress Scheme/TPOS and found zero
+  matches in both the original and converted text) — consistent with
+  CLAUDE.md's note that this isn't filled in yet. Nothing invented.
+- **Found and fixed a real drift**: `pages/about.html`'s header CTA read
+  "Get a free cash offer" instead of the sitewide "Get my free offer" used
+  everywhere else, including its own other two CTAs and index.html itself.
+  Three separate forks converting other pages independently noticed this
+  while diffing their own work against index.html and flagged it. Swept
+  all 16 converted pages' header CTAs to confirm this was the only
+  instance, then fixed it.
+- Minor, consistently-made judgment calls worth noting since multiple
+  forks hit the same ones independently: where a page's "Areas We Cover"
+  block had no real heading in the original (just a styled label), each
+  fork promoted it to a real heading using the ORIGINAL page's own exact
+  casing/wording rather than copying a sibling page's phrasing; where a
+  page's original section count didn't include a closing marketing CTA
+  band, some forks added one (matching most other converted pages) and
+  one didn't (preserving the original's exact structure) — both are
+  defensible, inconsistent only in this one narrow respect, not worth a
+  follow-up pass on its own.
 
 ### Wave 3 — all 4 done (2026-12-21)
 
