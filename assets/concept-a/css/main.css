@@ -134,6 +134,7 @@ body.ca {
 .ca-postcode-error { color: #ffe3dc; background: rgba(192,57,43,.25); font-size: .82rem; margin: -.4rem 0 .5rem; padding: .4em .7em; border-radius: 8px; }
 .ca-hero-link { margin-top: .9rem; }
 .ca-hero-link a { color: #fff; font-weight: 600; text-decoration: underline; font-size: .92rem; }
+.ca-hero-ctas { display: flex; flex-wrap: wrap; gap: .9rem; margin-top: 1.4rem; }
 .ca-tick-row { list-style: none; padding: 0; margin: 1.5rem 0 0; display: flex; flex-wrap: wrap; gap: 1.1rem 1.6rem; }
 .ca-tick-row li { display: flex; align-items: center; gap: .45em; font-size: .88rem; font-weight: 600; color: rgba(255,255,255,.92); }
 .ca-tick-row svg { width: 1.1em; height: 1.1em; flex-shrink: 0; color: var(--orange); }
@@ -162,6 +163,7 @@ body.ca {
 .ca-section-head.center { margin-inline: auto; text-align: center; }
 .ca-eyebrow { text-transform: uppercase; letter-spacing: .09em; font-size: .78rem; font-weight: 800; color: var(--teal); margin: 0 0 .6em; }
 .ca-section h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.ca-section-head p.lead { color: var(--text-muted); font-size: 1.02rem; margin-top: .5em; }
 
 /* ── Situation tiles ─────────────────────────────────────────── */
 .ca-tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(2, 1fr); }
@@ -363,3 +365,9 @@ body:has(.ca-cookie.visible) .wa-float, body:has(.ca-cookie.visible) .ca-mobile-
 
 /* ── Visually hidden ─────────────────────────────────────────── */
 .ca-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+
+/* ── Link-pill row (cross-links, e.g. areas we cover) ────────── */
+.ca-link-pills { display: flex; flex-wrap: wrap; gap: .6rem; list-style: none; margin: 0; padding: 0; }
+.ca-link-pills a { display: inline-block; padding: .5em 1em; background: #fff; border: 1px solid var(--border); border-radius: 9999px; font-size: .85rem; font-weight: 600; color: var(--text); text-decoration: none; }
+.ca-link-pills a:hover { border-color: var(--teal); color: var(--teal); }
+.ca-link-pills a.ca-link-pills__more { background: var(--surface); border-color: var(--teal); color: var(--teal); }
