@@ -382,3 +382,44 @@ body:has(.ca-cookie.visible) .wa-float, body:has(.ca-cookie.visible) .ca-mobile-
 .ca-check input { margin-top: .2em; flex-shrink: 0; width: 18px; height: 18px; }
 .ca-reassure { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; font-size: .82rem; font-weight: 600; color: var(--text-muted); }
 .ca-reassure li::before { content: '\2713'; color: var(--teal); margin-right: .4em; font-weight: 800; }
+
+/* ── Location/situation directory accordion (pages/locations.html's
+       "Browse by Situation" — one collapsible per situation, each
+       holding a .ca-link-pills row of every location for it) ──── */
+.directory { display: flex; flex-direction: column; gap: .85rem; }
+.directory__group { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-card); padding: 0 1.25rem; }
+.directory__summary { cursor: pointer; padding: 1.1rem 0; font-weight: 700; font-size: .95rem; color: var(--text); list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; }
+.directory__summary::-webkit-details-marker { display: none; }
+.directory__summary::after { content: '+'; font-size: 1.3rem; font-weight: 400; color: var(--teal); flex-shrink: 0; }
+.directory__group[open] .directory__summary::after { content: '\2212'; }
+.directory__count { font-weight: 500; font-size: .8rem; color: var(--text-muted); margin-left: auto; margin-right: .75rem; }
+.directory .ca-link-pills { padding: 0 0 1.25rem; }
+
+/* ── Linked variant of .ca-info-tile (card-grid-of-links, e.g. the
+       blog post card grid on pages/blog.html) ──────────────────── */
+a.ca-info-tile { display: block; height: 100%; text-decoration: none; color: inherit; transition: border-color .15s ease, transform .15s ease; }
+a.ca-info-tile:hover { border-color: var(--teal); transform: translateY(-2px); }
+
+/* ── Emoji icon inside .ca-info-tile (zh-cn/zh-hk situation tiles use
+       an emoji instead of an inline SVG) ───────────────────────── */
+.ca-info-tile .fi { display: block; font-size: 1.6em; line-height: 1; margin-bottom: .5em; }
+
+/* ── Country-flag pill badges (zh-cn/zh-hk hero) ─────────────────── */
+.ca-pill-badges { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0 0 1.2rem; }
+.ca-pill-badges span { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3); border-radius: 9999px; padding: .4em 1em; font-size: .85rem; font-weight: 600; color: #fff; }
+
+/* ── Statistic callout grid (zh-cn/zh-hk market-context section) ─── */
+.ca-stat-grid { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(2, 1fr); }
+.ca-stat-grid li { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-card); padding: 1.3rem 1.1rem; }
+.ca-stat-grid .ca-stat-num { font-size: 1.8rem; font-weight: 800; color: var(--teal); margin-bottom: .3em; }
+.ca-stat-grid p { font-size: .88rem; margin: 0 0 .5em; }
+.ca-stat-grid .ca-stat-src { font-size: .72rem; color: var(--text-muted); }
+@media (min-width: 720px) { .ca-stat-grid { grid-template-columns: repeat(4, 1fr); } }
+
+/* ── Contact-methods list with icon (zh-cn/zh-hk contact section) ── */
+.ca-contact-methods { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; gap: .9rem; grid-template-columns: repeat(2, 1fr); }
+.ca-contact-methods li { display: flex; align-items: center; gap: .7em; background: var(--surface); border-radius: var(--radius-card); padding: .9rem 1rem; }
+.ca-contact-methods .ci { flex-shrink: 0; width: 2em; height: 2em; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; color: var(--teal); }
+.ca-contact-methods strong { display: block; font-size: .78rem; color: var(--text-muted); font-weight: 600; }
+.ca-contact-methods a, .ca-contact-methods button { font-weight: 700; color: var(--text); text-decoration: none; background: none; border: 0; padding: 0; font-family: var(--font); font-size: .92rem; cursor: pointer; }
+@media (max-width: 719px) { .ca-contact-methods { grid-template-columns: 1fr; } }

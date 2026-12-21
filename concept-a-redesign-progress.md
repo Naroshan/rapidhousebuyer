@@ -29,9 +29,9 @@ in-conversation memory alone.
 
 ### Wave 3
 - [ ] pages/locations.html
-- [ ] pages/blog.html
-- [ ] zh-cn/index.html
-- [ ] zh-hk/index.html
+- [x] pages/blog.html
+- [x] zh-cn/index.html
+- [x] zh-hk/index.html
 
 ### Wave 4 — legal (simpler pages)
 - [ ] pages/privacy.html
@@ -78,6 +78,51 @@ own task once the hand-authored wave is done and reviewed.
 
 (Each wave's entry: what was converted, any content-fidelity notes, any fixes
 needed.)
+
+### Wave 3 — 3 of 4 done (2026-12-21)
+
+Converted pages/blog.html, zh-cn/index.html, zh-hk/index.html. locations.html
+still pending (1,017 location links — large enough to warrant its own pass).
+
+- **blog.html**: straightforward conversion. Surfaced a sitewide gap: the
+  old design's footer linked to the blog hub ("Property Insights") on every
+  page, but index.html's Concept A footer never had an equivalent link —
+  meaning once the whole site adopts this chrome, the blog hub and its 5
+  posts would become unreachable from navigation. Fixed by adding
+  "Property Insights" → /pages/blog to the footer Company column and
+  mobile menu on all 10 pages that carry this chrome (separate commit,
+  already pushed). Also added a small `a.ca-info-tile` CSS variant (linked
+  card version of the existing non-interactive tile) for the post-card grid.
+- **zh-cn/index.html, zh-hk/index.html**: these are NOT translated copies
+  of the English homepage — each is its own standalone single-page site
+  (anchor-link nav, no separate /list-your-property.html or
+  /register-buyer.html equivalents yet) targeting overseas sellers of UK
+  new-build property in China/Hong Kong/Singapore. Scoped as a visual/
+  structural reskin only: every sentence of existing Chinese copy was
+  required to survive untouched, with only the CSS framework and component
+  markup converted to Concept A. Added 7 new CSS classes/components that
+  these pages' own content needed and no existing Concept A page did yet:
+  `.ca-pill-badges` (country-flag badges in the hero), `.ca-stat-grid`/
+  `.ca-stat-num`/`.ca-stat-src` (a sourced statistics callout grid),
+  `.ca-contact-methods`/`.ci` (an icon+label contact list), and `.fi`
+  (emoji-icon variant of `.ca-info-tile`, since these pages use emoji
+  rather than inline SVGs for their situation-tile icons).
+  Verified via a scripted text-containment diff between each page's
+  pre-conversion and converted content (every CJK text fragment accounted
+  for — only expected changes: the requested "last updated" date bump,
+  two footer labels dropped in favour of the Concept A footer's established
+  bare-value convention — "Address:"/"Email:" labels, not the values
+  themselves — and new, pre-authorized short Chinese labels for brand-new
+  chrome these pages didn't have before, like the sticky mobile action bar).
+  One of my own mistakes caught and fixed during this check: I initially
+  copied zh-hk's callback-popup "ASAP" dropdown wording onto zh-cn, but
+  zh-cn's own original source has a genuine (pre-existing, not a bug)
+  mismatch between that dropdown's text and a same-meaning JS attribute
+  elsewhere on the page — fixed to restore zh-cn's own original wording
+  rather than harmonizing it to match its sibling page.
+  Both pages render correctly in a live browser (desktop + mobile), with
+  the new components (stat grid, pill badges, contact cards) looking
+  visually consistent with the rest of the site.
 
 ### Wave 2 — all 4 done (2026-12-21)
 
