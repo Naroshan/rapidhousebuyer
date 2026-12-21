@@ -331,5 +331,35 @@ body:has(.ca-cookie.visible) .wa-float, body:has(.ca-cookie.visible) .ca-mobile-
   .wa-float, .wechat-float { display: none; }
 }
 
+/* ── Buyer-type info cards (non-interactive variant of .ca-tile) ─ */
+.ca-info-tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 720px) { .ca-info-tiles { grid-template-columns: repeat(4, 1fr); } }
+.ca-info-tile { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-card); padding: 1.3rem 1.1rem; }
+.ca-info-tile svg { width: 1.6em; height: 1.6em; color: var(--teal); margin-bottom: .5em; }
+.ca-info-tile h3 { font-size: .98rem; margin: 0 0 .3em; }
+.ca-info-tile p { font-size: .85rem; color: var(--text-muted); margin: 0; }
+
+/* ── Route-comparison table ──────────────────────────────────── */
+.ca-compare-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-card); }
+.ca-compare { width: 100%; border-collapse: collapse; min-width: 640px; font-size: .92rem; }
+.ca-compare th, .ca-compare td { padding: .9em 1.1em; text-align: left; border-bottom: 1px solid var(--border); }
+.ca-compare thead th { background: var(--teal); color: #fff; font-weight: 700; }
+.ca-compare thead th:first-child { border-top-left-radius: var(--radius-card); }
+.ca-compare thead th:last-child { border-top-right-radius: var(--radius-card); }
+.ca-compare tbody th { font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+.ca-compare tbody tr:last-child td, .ca-compare tbody tr:last-child th { border-bottom: 0; }
+
+/* ── Compliance block ────────────────────────────────────────── */
+.ca-compliance-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 1.75rem; }
+.ca-compliance-card h3 { font-size: 1.05rem; margin: 0 0 .5em; }
+.ca-compliance-card ul { margin: 0 0 1.25rem; padding-left: 1.2em; color: var(--text-muted); font-size: .92rem; line-height: 1.7; }
+.ca-compliance-card ul:last-child { margin-bottom: 0; }
+.ca-compliance-placeholder { color: #9a6b00; background: #fff8e8; border: 1px dashed #d9a925; border-radius: 6px; padding: .1em .4em; font-weight: 700; }
+
+/* ── Radio-pill toggle (individual / company) ────────────────── */
+.ca-toggle-row { display: flex; gap: .6rem; margin-bottom: 1.1rem; }
+.ca-toggle-row button { flex: 1; font-family: var(--font); font-weight: 700; font-size: .92rem; border: 1px solid var(--border); background: #fff; border-radius: var(--radius-input); padding: .85em; cursor: pointer; min-height: 44px; }
+.ca-toggle-row button[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+
 /* ── Visually hidden ─────────────────────────────────────────── */
 .ca-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }

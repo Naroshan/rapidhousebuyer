@@ -35,6 +35,7 @@
 		var TABS = {
 			'cash-offer': { label: 'Get my free offer', link: false },
 			'valuation':  { label: 'Get my free valuation', link: false },
+			'list':       { label: 'Get my free listing appraisal', target: '/list-your-property.html' },
 			'auction':    { label: 'See how auction works', link: '/pages/auctions.html' }
 		};
 		document.querySelectorAll('[data-ca-tabs]').forEach(function (group) {
@@ -93,7 +94,12 @@
 				}
 				clearError();
 				rhbTrack('postcode_submitted', { source_page: 'homepage', intent: intent });
-				/* let the form's native GET submission continue to get-started.html */
+				if (cfg.target) {
+					e.preventDefault();
+					window.location.href = cfg.target + '?postcode=' + encodeURIComponent(val.toUpperCase()) + '&intent=' + encodeURIComponent(intent);
+					return;
+				}
+				/* otherwise let the form's native GET submission continue to get-started.html */
 			});
 		});
 
