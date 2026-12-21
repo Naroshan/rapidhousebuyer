@@ -393,7 +393,20 @@ body:has(.ca-cookie.visible) .wa-float, body:has(.ca-cookie.visible) .ca-mobile-
 .directory__summary::after { content: '+'; font-size: 1.3rem; font-weight: 400; color: var(--teal); flex-shrink: 0; }
 .directory__group[open] .directory__summary::after { content: '\2212'; }
 .directory__count { font-weight: 500; font-size: .8rem; color: var(--text-muted); margin-left: auto; margin-right: .75rem; }
-.directory .ca-link-pills { padding: 0 0 1.25rem; }
+.directory__links { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0; padding: 0 0 1.25rem; list-style: none; }
+.directory__links a { display: inline-block; padding: .5em 1em; background: var(--surface); border: 1px solid var(--border); border-radius: 9999px; font-size: .85rem; font-weight: 600; color: var(--text); text-decoration: none; }
+.directory__links a:hover { border-color: var(--teal); color: var(--teal); }
+
+/* ── pages/locations.html: these sections keep the page's existing
+       class names (content-section, section__label, boroughs-grid,
+       borough-pill) rather than renaming ~1,000 location-page links —
+       only new CSS under the same names, zero HTML risk ───────── */
+.content-section { padding: 2.5rem 0; }
+.content-section + .content-section { border-top: 1px solid var(--border); }
+.section__label { font-size: .75rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--teal); margin: 0 0 .6em; }
+.boroughs-grid { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0 0 1rem; list-style: none; padding: 0; }
+.borough-pill { display: inline-block; padding: .5em 1em; background: #fff; border: 1px solid var(--border); border-radius: 9999px; font-size: .85rem; font-weight: 600; color: var(--text); text-decoration: none; }
+.borough-pill:hover { border-color: var(--teal); color: var(--teal); }
 
 /* ── Linked variant of .ca-info-tile (card-grid-of-links, e.g. the
        blog post card grid on pages/blog.html) ──────────────────── */

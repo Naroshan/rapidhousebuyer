@@ -28,7 +28,7 @@ in-conversation memory alone.
 - [x] thank-you.html
 
 ### Wave 3
-- [ ] pages/locations.html
+- [x] pages/locations.html
 - [x] pages/blog.html
 - [x] zh-cn/index.html
 - [x] zh-hk/index.html
@@ -79,10 +79,11 @@ own task once the hand-authored wave is done and reviewed.
 (Each wave's entry: what was converted, any content-fidelity notes, any fixes
 needed.)
 
-### Wave 3 — 3 of 4 done (2026-12-21)
+### Wave 3 — all 4 done (2026-12-21)
 
-Converted pages/blog.html, zh-cn/index.html, zh-hk/index.html. locations.html
-still pending (1,017 location links — large enough to warrant its own pass).
+Converted pages/blog.html, zh-cn/index.html, zh-hk/index.html, and
+pages/locations.html (1,237 lines, ~1,023 location-page links — the
+largest page in the hand-authored set).
 
 - **blog.html**: straightforward conversion. Surfaced a sitewide gap: the
   old design's footer linked to the blog hub ("Property Insights") on every
@@ -123,6 +124,35 @@ still pending (1,017 location links — large enough to warrant its own pass).
   Both pages render correctly in a live browser (desktop + mobile), with
   the new components (stat grid, pill badges, contact cards) looking
   visually consistent with the rest of the site.
+- **pages/locations.html**: the earlier fork assigned to this page hit a
+  rate limit before writing any HTML (only a CSS block survived, planning
+  ahead for this page's "Browse by Situation" accordion — see below), so
+  this one was done directly rather than resumed blind. Given the page's
+  entire value is its ~1,000-link directory, the conversion deliberately
+  did **not** touch any of the 7 borough-pill grids or the "Browse by
+  Situation" accordion's markup at all — only the head, header/nav/menu,
+  hero, 3 intro paragraphs, and footer were rewritten with real Concept A
+  markup. The repeated content keeps its original class names
+  (`boroughs-grid`, `borough-pill`, `directory`, `directory__group`,
+  `directory__summary`, `directory__links`, `content-section`,
+  `section__label`), with new CSS written to match those existing names
+  instead of renaming anything — zero risk of a find/replace silently
+  dropping or duplicating a link.
+  Verified with a full occurrence-count and set diff of every
+  `/locations/...` href between the pre- and post-conversion file: the
+  only difference found was 7 links that each appeared twice in the
+  original (once in the main content, once in the old footer's "Key Areas"
+  shortcut column) and now appear once, since the canonical Concept A
+  footer — matching every other converted page — doesn't have that extra
+  column. The distinct (deduplicated) set of location links is byte-for-
+  byte identical before and after. A first pass at this check used `grep -c`
+  and wrongly suggested one link had gone missing — that was a line-count
+  vs. occurrence-count mistake on my part, not a real loss; redone with
+  occurrence counting and confirmed clean.
+  Confirmed in a live browser: all 7 regional pill grids, the "Browse by
+  Situation" accordion (opens/closes correctly, 120 pills render per
+  situation), and the footer all look visually consistent with the rest
+  of the site.
 
 ### Wave 2 — all 4 done (2026-12-21)
 
