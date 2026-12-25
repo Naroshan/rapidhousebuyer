@@ -9,3 +9,7 @@
 [[edge_functions]]
   path = "/api/valuation-report-data"
   function = "valuation-report-data"
+
+[[edge_functions]]
+  path = "/api/postcode-capture"
+  function = "postcode-capture"

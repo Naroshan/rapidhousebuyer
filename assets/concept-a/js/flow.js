@@ -117,6 +117,27 @@
 		});
 	}
 
+	// Fires once per visit, as soon as a valuation is shown (step 3) --
+	// deliberately NOT gated on reaching the step-4 contact form, since the
+	// whole point is to capture a signal from visitors who see their
+	// valuation but never give their name/email/phone. Uses sendBeacon so the
+	// request survives the visitor closing the tab immediately afterwards
+	// (a plain fetch() can be cancelled mid-flight by navigation; sendBeacon
+	// is built for exactly this "fire and forget on page exit" case). All the
+	// real work (resolving the postcode to addresses, notifying the business)
+	// happens server-side in netlify/edge-functions/postcode-capture.js --
+	// nothing here waits for or reads a response.
+	var postcodeCaptured = false;
+	function capturePostcodeIfAbandoned(s) {
+		if (postcodeCaptured || !w.navigator || !w.navigator.sendBeacon) return;
+		postcodeCaptured = true;
+		var payload = JSON.stringify({
+			postcode: s.postcode, type: s.type, bedrooms: s.bedrooms,
+			condition: s.condition, situation: s.situation, estimate: s.estimate
+		});
+		w.navigator.sendBeacon('/api/postcode-capture', new Blob([payload], { type: 'application/json' }));
+	}
+
 	var FORM_ENDPOINT = 'https://formspree.io/f/mwvjqywq';
 	var CONTACT = {
 		phone: '020 7199 1698', phoneHref: '+442071991698',
@@ -411,6 +432,7 @@
 	/* ── Step 3: valuation result (no contact details collected yet) ──────── */
 	function renderValuationStep() {
 		track('valuation_viewed', { source_page: 'get-started', postcode: state.postcode });
+		capturePostcodeIfAbandoned(state);
 		stage.innerHTML =
 			'<p class="ca-eyebrow">Step 3 of 5 &middot; ' + esc(state.postcode) + '</p>' +
 			'<h1>Your home is worth around</h1>' +
