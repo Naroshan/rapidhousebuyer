@@ -122,10 +122,13 @@ One primary target URL per keyword cluster, so each high-value topic has a singl
 | [situation] in [area] (e.g. stop repossession in Croydon) | [situation] property sale [area] | C | /locations/[slug]/[situation].html (896 pages) | on-page form submit |
 | sell house fast [postcode] (e.g. SW11) | cash buyers [postcode] | C | /locations/[postcode-slug].html (8 pilot pages) | form submit / call |
 | sell my house fast london | sell house fast london | C | /pages/faq.html | form submit / call |
+| buy house for cash | buy my house for cash, buy house for cash uk | C | /buy-house-for-cash.html (added 2026-12-27) | form submit / call |
 
 Not yet mapped to a page (tracked for future content, no dedicated URL currently): capital gains tax selling rental property, inheritance tax selling property, Renters Reform Bill impact for landlords — see §8 Blog Content Strategy.
 
 **Cannibalization check**: "sell house fast" variants are intentionally split by qualifier — the bare/UK-wide phrase on the homepage, borough/town-qualified phrases on location pages, and the pure timeline question ("how long/average time to sell") on the blog post — so no two indexed pages should compete for an identical exact-match query.
+
+**2026-12-27 addition — "buy house for cash"**: a live Semrush check found this as the single highest-volume keyword in the domain's entire (thin, 18-keyword) organic footprint — 320 searches/month in the UK database — yet ranking positions 73 and 88, weakly captured by the homepage alongside the unrelated "cash house buyers" cluster rather than owned by any page. Rather than widen the existing homepage/services.html mapping to cover it too (which would just continue diffusing the signal across two pages that already have their own primary targets), it got its own dedicated page at the root (`/buy-house-for-cash.html`, consistent with `valuation.html`'s precedent of high-priority commercial pages living outside `/pages/`). The "cash house buyers" row above keeps home/services as its target unchanged — the split is: broad brand-ish cash-buyer phrasing stays on home/services, the literal "buy house for cash" transactional query gets the new page as its sole target. Internally linked from index.html, pages/services.html and pages/how-it-works.html; not yet linked from the sitewide header/footer nav (deliberately — adding it there would touch shared chrome across every page, out of scope for a single new page). Re-check Search Console impressions/position for this exact query in a few weeks to confirm the dedicated page is the one gaining, not the homepage losing what little it had.
 
 **Still needed**: Google Search Console isn't connected in this environment, so the map above hasn't been validated against actual impression data per Semrush's step 4 (checking which existing pages already receive impressions for these themes, to catch real-world cannibalization the table above can't see from content alone). Pull that from Search Console's Performance report (filter by query, group by page) and flag anything showing 2+ indexed pages both getting impressions for the same query.
 
@@ -133,7 +136,7 @@ Not yet mapped to a page (tracked for future content, no dedicated URL currently
 
 ### Cluster A: Cash Property Buyers
 - Core: homepage
-- Spokes: how-it-works, about, faq, services
+- Spokes: how-it-works, about, faq, services, buy-house-for-cash (added 2026-12-27 — dedicated spoke for the exact "buy house for cash" query, see keyword map note above)
 - Intent: informational + transactional
 
 ### Cluster B: Repossession
