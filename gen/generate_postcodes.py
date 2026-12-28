@@ -79,13 +79,14 @@ def render_page(slug, d):
     html = f"""<!DOCTYPE html>
 <html lang="en-GB">
 <head>
-<!-- Google Tag Manager -->
-<script>(function(w,d,s,l,i){{w[l]=w[l]||[];w[l].push({{'gtm.start':
-new Date().getTime(),event:'gtm.js'}});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-}})(window,document,'script','dataLayer','GTM-ML5MZDK3');</script>
-<!-- End Google Tag Manager -->
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=GT-5MCNDKRF"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){{dataLayer.push(arguments);}}
+gtag('js', new Date());
+gtag('config', 'GT-5MCNDKRF');
+</script>
 
 <meta charset="UTF-8">
 <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
@@ -93,16 +94,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=2">
 <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
-<meta name="theme-color" content="#f7f9fc"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#ffffff"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>{title}</title>
 <meta name="description" content="{meta_desc}">
 <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
 <link rel="canonical" href="{canonical}">
 <link rel="preconnect" href="https://www.googletagmanager.com">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"></noscript>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css?family=Raleway:200,600,700|Source+Sans+Pro:300,400,600&display=swap">
+<link href="https://fonts.googleapis.com/css?family=Raleway:200,600,700|Source+Sans+Pro:300,400,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css?family=Raleway:200,600,700|Source+Sans+Pro:300,400,600&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="/css/main.css">
 <script type="application/ld+json">{{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{faq_schema_items}]}}</script>
 
@@ -123,22 +125,32 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script type="application/ld+json">{{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{{"@type":"ListItem","position":1,"name":"Home","item":"https://rapidhousebuyer.co.uk"}},{{"@type":"ListItem","position":2,"name":"Locations","item":"https://rapidhousebuyer.co.uk/pages/locations"}},{{"@type":"ListItem","position":3,"name":"{code}","item":"{canonical}"}}]}}</script>
 </head>
 <body class="page-light">
-<!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-ML5MZDK3"
-height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<!-- End Google Tag Manager (noscript) -->
 
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="urgency-bar"><span class="urgency-bar__dot"></span>Actively purchasing in <strong>{code}</strong> &mdash; <a href="tel:+442071991698">020 7199 1698</a> or <a href="https://wa.me/447757137797" target="_blank" rel="noopener">WhatsApp</a></div>
-<header class="site-header" id="siteHeader">
-  <div class="header-inner">
-    <a href="/" class="logo"><span class="logo__main">Rapid <em>House</em> Buyer</span><span class="logo__sub">Cash Property Buyers &middot; London &amp; M25</span></a>
-    <nav class="main-nav" id="mainNav" aria-label="Primary navigation">
-      <a href="/pages/how-it-works">How It Works</a><a href="/pages/services">Services</a><a href="/pages/locations">Areas</a><a href="/pages/about">About</a><a href="/pages/faq">FAQ</a><a href="/pages/contact">Contact</a>
-    </nav>
-    <div class="header-cta"><a href="tel:+442071991698" class="btn-call">&#128222; 020 7199 1698</a><button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
-  </div>
+<header id="header">
+  <div class="site-mark"><a href="/"><svg class="roofline" viewBox="0 0 100 100" aria-hidden="true"><path class="roofline__path" d="M16,80 L50,18 L84,80 M32,92 L68,92"/></svg>Rapid House Buyer</a></div>
+  <nav>
+    <a href="#menu">Menu</a>
+  </nav>
 </header>
+
+<nav id="menu">
+  <div class="inner">
+    <h2>Menu</h2>
+    <ul class="links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/pages/how-it-works">How It Works</a></li>
+      <li><a href="/pages/services">Services</a></li>
+      <li><a href="/pages/locations">Areas</a></li>
+      <li><a href="/pages/about">About</a></li>
+      <li><a href="/pages/faq">FAQ</a></li>
+      <li><a href="/pages/contact">Contact</a></li>
+    </ul>
+    <p style="font-size:.8rem;color:#6b7280;margin:0 0 1rem;">🗨️ WeChat: 07757 137 797</p>
+    <a href="#" class="close">Close</a>
+  </div>
+</nav>
 <main id="main-content">
 <div class="page-hero">
   <div class="container">
@@ -159,7 +171,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="content-sidebar">
       <div class="article-body">
         <h2>Selling Your {code} Property for Cash</h2>
-        <p>{code} is one of the postcode districts within the London Borough of {parent_name}, covering {area_name}. We have been purchasing properties across {parent_name} since 2012 and understand the specific characteristics of the {code} residential market in detail.</p>
+        <p>{code} is one of the postcode districts within the London Borough of {parent_name}, covering {area_name}. We have been purchasing properties across {parent_name} and understand the specific characteristics of the {code} residential market in detail.</p>
         <div style="background:var(--bg-cream);border-radius:var(--r12);padding:1.5rem;margin:1.5rem 0;display:grid;grid-template-columns:1fr 1fr;gap:1rem">
           <div><div style="font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-deep)">Average Property Price</div><div style="font-family:var(--serif);font-size:1.4rem;font-weight:600;color:var(--txt-dark);margin-top:3px">{avg_price}</div></div>
           <div><div style="font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-deep)">Transport</div><div style="font-size:.85rem;color:var(--smoke);margin-top:3px">{transport}</div></div>
@@ -216,7 +228,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <section class="section section--charcoal" style="padding:2rem 0;">
     <div class="container">
-      <h2 style="font-family:'Plus Jakarta Sans',-apple-system,sans-serif;font-size:1.2rem;font-weight:600;color:#111827;margin-bottom:1.25rem;letter-spacing:-.01em;">Situations We Help With in {code}</h2>
+      <h2 style="font-family:'Source Sans Pro',Helvetica,Arial,sans-serif;font-size:1.2rem;font-weight:600;color:#18181b;margin-bottom:1.25rem;letter-spacing:-.01em;">Situations We Help With in {code}</h2>
       <div style="display:flex;flex-wrap:wrap;gap:.625rem;">
 {situation_links}
       </div>
@@ -225,7 +237,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <section class="section section--charcoal nearby-areas" style="padding:2.5rem 0;">
     <div class="container">
-      <h2 style="font-family:'Plus Jakarta Sans',-apple-system,sans-serif;font-size:1.2rem;font-weight:600;color:#111827;margin-bottom:1.25rem;letter-spacing:-.01em;">Nearby Areas We Cover</h2>
+      <h2 style="font-family:'Source Sans Pro',Helvetica,Arial,sans-serif;font-size:1.2rem;font-weight:600;color:#18181b;margin-bottom:1.25rem;letter-spacing:-.01em;">Nearby Areas We Cover</h2>
       <div style="display:flex;flex-wrap:wrap;gap:.625rem;">
 {nearby_links}
       </div>
@@ -288,9 +300,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="footer__bottom">
       <div class="footer__legal">
         <p>© <span id="footerYear"></span> Rapid House Buyer, a trading style of The LeadGenCo LTD. Registered in England &amp; Wales No. 17274904. 30 St Mary Axe, London EC3A 8BF.</p>
-        <p>NAPB Member · TPO Registered · ICO Registered. Not FCA regulated. We typically offer 75–85% of open market value. Independent legal and financial advice is encouraged. <a href="/pages/privacy">Privacy</a> · <a href="/pages/cookies">Cookies</a> · <a href="/pages/complaints">Complaints</a></p>
+        <p>Not FCA regulated. We typically offer 75–85% of open market value. Independent legal and financial advice is encouraged. <a href="/pages/privacy">Privacy</a> · <a href="/pages/cookies">Cookies</a> · <a href="/pages/complaints">Complaints</a></p>
       </div>
-      <div class="footer__badges"><span class="footer__badge">🏆 NAPB</span><span class="footer__badge">✓ TPO</span><span class="footer__badge">🔒 ICO</span></div>
     </div>
   </div>
 </footer>
@@ -310,6 +321,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <button id="cookieAccept" class="btn btn--primary btn--sm">Accept All</button>
   </div>
 </div>
+<script src="/js/menu-toggle.js"></script>
 <script>
 /* NAV */
 (function(){{
@@ -322,7 +334,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     x.className = 'nav-close-btn';
     x.innerHTML = '&times;';
     x.setAttribute('aria-label','Close menu');
-    x.style.cssText = 'position:fixed;top:14px;right:16px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.05);border:1px solid rgba(0,0,0,.12);color:#111827;font-size:1.6rem;cursor:pointer;z-index:10001;display:flex;align-items:center;justify-content:center;line-height:1;';
+    x.style.cssText = 'position:fixed;top:14px;right:16px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.05);border:1px solid rgba(0,0,0,.12);color:#18181b;font-size:1.6rem;cursor:pointer;z-index:10001;display:flex;align-items:center;justify-content:center;line-height:1;';
     x.addEventListener('click', close);
     nav.insertBefore(x, nav.firstChild);
   }}
@@ -397,7 +409,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         if(j.ok){{
           var s=document.createElement('div');
           s.style.cssText='padding:2rem;text-align:center';
-          s.innerHTML='<div style="font-size:2.5rem;margin-bottom:1rem">&#9989;</div><h3 style="font-family:\\'Plus Jakarta Sans\\',-apple-system,sans-serif;color:#111827;margin-bottom:.5rem">Enquiry Received</h3><p style="color:#4b5563;font-size:.875rem;line-height:1.7">A consultant will contact you within <strong style="color:#ea580c">2 hours</strong>.<br>Call <a href="tel:+442071991698" style="color:#ea580c">020 7199 1698</a> or <a href="https://wa.me/447757137797" style="color:#25D366" target="_blank">WhatsApp us</a>, or add us on WeChat (07757 137 797).</p>';
+          s.innerHTML='<div style="font-size:2.5rem;margin-bottom:1rem">&#9989;</div><h3 style="font-family:\\'Source Sans Pro\\',Helvetica,Arial,sans-serif;color:#18181b;margin-bottom:.5rem">Enquiry Received</h3><p style="color:#4b5563;font-size:.875rem;line-height:1.7">A consultant will contact you within <strong style="color:#ea580c">2 hours</strong>.<br>Call <a href="tel:+442071991698" style="color:#ea580c">020 7199 1698</a> or <a href="https://wa.me/447757137797" style="color:#25D366" target="_blank">WhatsApp us</a>, or add us on WeChat (07757 137 797).</p>';
           form.style.display='none'; form.parentNode.appendChild(s);
           window.dataLayer = window.dataLayer || []; window.dataLayer.push({{event:'generate_lead',event_category:'Lead'}});
         }} else {{

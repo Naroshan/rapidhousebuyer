@@ -52,11 +52,11 @@ ACTIVE_LOCATIONS = {
     "dalston", "deptford", "dulwich", "edmonton", "enfield", "greenwich",
     "hammersmith-and-fulham", "harrow", "havering", "islington",
     "kensington-and-chelsea", "kingston-upon-thames", "lambeth", "lewisham",
-    "richmond-upon-thames", "sutton", "upminster", "waltham-forest",
+    "nw3", "richmond-upon-thames", "sutton", "upminster", "waltham-forest",
     "wandsworth",
 }
 
-FONT_URL = "https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap"
+FONT_URL = "https://fonts.googleapis.com/css?family=Raleway:200,600,700|Source+Sans+Pro:300,400,600&display=swap"
 
 
 def extract_location_data(slug):
@@ -166,19 +166,20 @@ def render_breadcrumb_schema(loc, sit):
 PAGE_TEMPLATE = """<!DOCTYPE html>
 <html lang="en-GB">
 <head>
-<!-- Google Tag Manager -->
-<script>(function(w,d,s,l,i){{w[l]=w[l]||[];w[l].push({{'gtm.start':
-new Date().getTime(),event:'gtm.js'}});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-}})(window,document,'script','dataLayer','GTM-ML5MZDK3');</script>
-<!-- End Google Tag Manager -->
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=GT-5MCNDKRF"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){{dataLayer.push(arguments);}}
+gtag('js', new Date());
+gtag('config', 'GT-5MCNDKRF');
+</script>
 
 <meta charset="UTF-8">
 <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=2">
-<meta name="theme-color" content="#f7f9fc">
+<meta name="theme-color" content="#ffffff">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>{meta_title}</title>
 <meta name="description" content="{meta_desc}">
@@ -211,21 +212,30 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script type="application/ld+json">{breadcrumb_schema}</script>
 </head>
 <body>
-<!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-ML5MZDK3"
-height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<!-- End Google Tag Manager (noscript) -->
 
-<header class="site-header">
-  <div class="header-inner">
-    <a href="/" class="logo__main">Rapid <em>House</em> Buyer<span class="logo__sub">Cash Property Buyers &middot; England &amp; Wales</span></a>
-    <nav style="display:flex;gap:1.5rem;font-size:.825rem;">
-      <a href="/pages/how-it-works" style="color:#4b5563;text-decoration:none;">How It Works</a>
-      <a href="/pages/about" style="color:#4b5563;text-decoration:none;">About</a>
-      <a href="/pages/contact" style="color:#4b5563;text-decoration:none;">Contact</a>
-    </nav>
-  </div>
+<header id="header">
+  <div class="site-mark"><a href="/"><svg class="roofline" viewBox="0 0 100 100" aria-hidden="true"><path class="roofline__path" d="M16,80 L50,18 L84,80 M32,92 L68,92"/></svg>Rapid House Buyer</a></div>
+  <nav>
+    <a href="#menu">Menu</a>
+  </nav>
 </header>
+
+<nav id="menu">
+  <div class="inner">
+    <h2>Menu</h2>
+    <ul class="links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/pages/how-it-works">How It Works</a></li>
+      <li><a href="/pages/services">Services</a></li>
+      <li><a href="/pages/locations">Areas</a></li>
+      <li><a href="/pages/about">About</a></li>
+      <li><a href="/pages/faq">FAQ</a></li>
+      <li><a href="/pages/contact">Contact</a></li>
+    </ul>
+    <p style="font-size:.8rem;color:#6b7280;margin:0 0 1rem;">🗨️ WeChat: 07757 137 797</p>
+    <a href="#" class="close">Close</a>
+  </div>
+</nav>
 <main>
   <div class="page-hero">
     <div class="container">
@@ -312,8 +322,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div><h3 class="footer__col-title">Company</h3><nav><a href="/pages/about" class="footer__link">About Us</a><a href="/pages/how-it-works" class="footer__link">How It Works</a><a href="/pages/faq" class="footer__link">FAQ</a><a href="/pages/blog" class="footer__link">Property Insights</a><a href="/pages/contact" class="footer__link">Contact</a><a href="/pages/privacy" class="footer__link">Privacy Policy</a><a href="/pages/cookies" class="footer__link">Cookie Policy</a><a href="/pages/terms" class="footer__link">Terms</a></nav></div>
     </div>
     <div class="footer__bottom">
-      <div class="footer__legal"><p>&copy; <span id="footerYear"></span> Rapid House Buyer, a trading style of The LeadGenCo LTD. Registered in England &amp; Wales No. 17274904. 30 St Mary Axe, London EC3A 8BF.</p><p>NAPB Member &middot; TPO Registered &middot; ICO Registered. Not FCA regulated. We typically offer 75&ndash;85% of open market value. We encourage independent legal and financial advice. <a href="/pages/privacy">Privacy</a> &middot; <a href="/pages/cookies">Cookies</a> &middot; <a href="/pages/complaints">Complaints</a></p></div>
-      <div class="footer__badges"><span class="footer__badge">&#127942; NAPB</span><span class="footer__badge">&#10003; TPO</span><span class="footer__badge">&#128274; ICO</span></div>
+      <div class="footer__legal"><p>&copy; <span id="footerYear"></span> Rapid House Buyer, a trading style of The LeadGenCo LTD. Registered in England &amp; Wales No. 17274904. 30 St Mary Axe, London EC3A 8BF.</p><p>Not FCA regulated. We typically offer 75&ndash;85% of open market value. We encourage independent legal and financial advice. <a href="/pages/privacy">Privacy</a> &middot; <a href="/pages/cookies">Cookies</a> &middot; <a href="/pages/complaints">Complaints</a></p></div>
     </div>
   </div>
 </footer>
@@ -329,6 +338,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <button id="cookieAccept" class="btn btn--primary btn--sm">Accept All</button>
   </div>
 </div>
+<script src="/js/menu-toggle.js"></script>
 <script>
 (function(){{
   document.querySelectorAll('form.valuation-form').forEach(function(form){{
@@ -350,7 +360,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         if(j.ok){{
           var s=document.createElement('div');
           s.style.cssText='padding:2rem;text-align:center';
-          s.innerHTML='<div style="font-size:2.5rem;margin-bottom:1rem">&#9989;</div><h3 style="font-family:\\'Plus Jakarta Sans\\',-apple-system,sans-serif;color:#111827;margin-bottom:.5rem">Enquiry Received</h3><p style="color:#4b5563;font-size:.875rem;line-height:1.7">A consultant will contact you within <strong style="color:#ea580c">2 hours</strong>.<br>Call <a href="tel:+442071991698" style="color:#ea580c">020 7199 1698</a> or <a href="https://wa.me/447757137797" style="color:#25D366" target="_blank">WhatsApp us</a>, or add us on WeChat (07757 137 797).</p>';
+          s.innerHTML='<div style="font-size:2.5rem;margin-bottom:1rem">&#9989;</div><h3 style="font-family:\\'Source Sans Pro\\',Helvetica,Arial,sans-serif;color:#18181b;margin-bottom:.5rem">Enquiry Received</h3><p style="color:#4b5563;font-size:.875rem;line-height:1.7">A consultant will contact you within <strong style="color:#ea580c">2 hours</strong>.<br>Call <a href="tel:+442071991698" style="color:#ea580c">020 7199 1698</a> or <a href="https://wa.me/447757137797" style="color:#25D366" target="_blank">WhatsApp us</a>, or add us on WeChat (07757 137 797).</p>';
           form.style.display='none'; form.parentNode.appendChild(s);
           window.dataLayer = window.dataLayer || []; window.dataLayer.push({{event:'generate_lead',event_category:'Lead'}});
         }} else {{

@@ -34,15 +34,18 @@ rapidhousebuyer.co.uk/
 │   │                               used to be)
 │   ├── generate.py               (M25 town-page generator)
 │   ├── situations_data.py        (Content source for the Service x Location combo pages)
-│   ├── generate_combo.py         (Combo-page generator — one page per situation per location, 896 pages)
-│   ├── postcode_pilot_data.py    (Source data for the 8 inner-London postcode pilot pages)
-│   └── generate_postcodes.py     (Postcode pilot page generator)
+│   ├── generate_combo.py         (Combo-page generator — one page per situation per location, 1,631 pages)
+│   ├── postcode_pilot_data.py    (Source data for all 113 London postcode pages — 8-page 2026-09 pilot
+│   │                               expanded sitewide 2026-12-28, despite the "pilot" filename)
+│   └── generate_postcodes.py     (Postcode page generator)
 ├── locations/
 │   ├── [60 London borough/sub-area pages]     (Priority 0.85)
 │   ├── [60 M25-corridor town pages]           (Priority 0.7 — Herts, Essex, Kent, Surrey, Bucks, Berks)
-│   ├── [8 postcode-pilot pages]               (Priority 0.7 — N1, E1, SE1, SW11, W10, NW3, E8, SE22; see
-│   │                                            §2 Tier 3b and §12 for the pending Search Console review)
-│   └── [slug]/[situation].html                (896 Service x Location combo pages — 128 locations x 7
+│   ├── [113 postcode pages]                   (Priority 0.6 — 8-page 2026-09 pilot (N1, E1, SE1, SW11, W10,
+│   │                                            NW3, E8, SE22) expanded 2026-12-28 to 105 more districts; see
+│   │                                            §2 Tier 3b and §12 for the GSC review that triggered, then
+│   │                                            was overridden by user decision ahead of, the expansion)
+│   └── [slug]/[situation].html                (1,631 Service x Location combo pages — 233 locations x 7
 │                                                situations: repossession, probate, landlords, debt,
 │                                                urgent-sale, divorce, relocation. Priority 0.6)
 └── blog/                         (Priority 0.7 — one page per post, Article + BreadcrumbList JSON-LD,
@@ -87,14 +90,35 @@ Coverage note: the business now positions as **England & Wales**-wide (not Londo
 - M25-corridor towns (60 pages, Herts/Essex/Kent/Surrey/Bucks/Berks): "cash house buyers [town]", "sell house fast [town]", "we buy houses [town]"
 - Service x Location combos (896 pages, `/locations/[slug]/[situation]`): "stop repossession in [area]", "probate property sale [area]", "sell tenanted property [area]" — pairs each of the 7 situation keywords with every location, each with its own on-page enquiry form and real local data (transport, landmarks, price) woven into the copy rather than a pure find/replace. **As of 2026-09, only ~280 of these 896 (the 7 combos for each of the ~40 `ACTIVE_LOCATIONS`) actually compete to rank on their own `[situation] in [area]` query** — the other 616 canonicalize back to their base location page instead, after a GSC audit found the full set was ~93.6% similar and getting near-zero indexing. See the "Combo-page canonical/indexing consolidation" note in §5 and CLAUDE.md for the mechanics.
 
-### Tier 3b — Postcode Pilot (x8 base pages, x56 combo pages) — pilot, not yet scaled
+### Tier 3b — Postcode Pages (x113 base pages, x791 combo pages) — expanded sitewide 2026-12
 Targets postcode-district search intent directly rather than area name, e.g. "sell house fast SW11" alongside
-"sell house fast Battersea": `N1`, `E1`, `SE1`, `SW11`, `W10`, `NW3`, `E8`, `SE22`. Modelled on a competitor's
-location-page architecture where postcode-sector pages were the largest single page bucket. Each postcode page
-cross-links to/from its parent borough page and has its own full situation combo set. See `gen/postcode_pilot_data.py`
-for the area data and CLAUDE.md's "Postcode pilot" section for the full mechanics. **A Search Console review
-(indexing + impressions/clicks for these 64 URLs vs. a comparable borough page) is pending before deciding whether
-to extend this to more postcodes or outer London** — see §12.
+"sell house fast Battersea". Started as an 8-page pilot (`N1`, `E1`, `SE1`, `SW11`, `W10`, `NW3`, `E8`, `SE22`),
+modelled on a competitor's location-page architecture where postcode-sector pages were the largest single page
+bucket. Each postcode page cross-links to/from its parent borough (or, where a closer-matching sub-area page
+exists, that sub-area) and has its own full situation combo set. See `gen/postcode_pilot_data.py` for the area
+data and CLAUDE.md's "Postcode pilot" section for the original 8-page mechanics.
+
+**2026-12-28 — expanded from 8 to 113 postcode pages.** The pending Search Console review referenced above
+landed first: of the original 8, only `nw3` showed any real impressions after ~3 months (see the 2026-12-28 GSC
+note in §7), the other 7 showed zero. That is a weak, mostly-negative early signal, not evidence the approach
+works. The user was shown this finding plus a scale estimate and explicitly chose "full expansion now" anyway,
+accepting the risk rather than waiting for more pilot data or doing a smaller second wave — logged here because
+it overrides the "hold off scaling" conclusion in the §7 GSC note below. The expansion covers every remaining
+London postcode district with real housing stock: all plain numeric N/NW/SE/SW/W/E districts not already live.
+Two classes were deliberately scoped **out** and got no new pages: non-geographic/PO-box-only codes (`N1P`,
+`N81`, `NW1W`, `NW26`, `E77`, `E98`, `SE1P` — no real housing stock to target) and the always-lettered central
+zones `EC1`–`EC4`, `W1`, `WC1`, `WC2` (these have no plain numeric form in current use, unlike every other
+London district; search intent for them is left to the existing borough pages — `westminster`, `camden`,
+`city-of-london`). That is 105 new districts, taking the set from 8 to 113 (791 combo pages). None of the new
+105 are in `ACTIVE_LOCATIONS` (§5) — same as the original 8, their combo pages canonicalize back to their own
+base page until real demand is shown. One exception made at the same time: `nw3` itself was added to
+`ACTIVE_LOCATIONS` (and its 7 combo pages added to `sitemap.xml`), since it's the one pilot page with real GSC
+signal (see the §7 note) — an evidence-based application of the existing mechanism, not part of the 105-page
+expansion itself. Average prices for the new batch came from PropertyData (`type: "flat"`,
+consistent with the "Avg Flat Price" figure already used elsewhere on the site, and chosen partly because it
+measurably shrinks PropertyData's response size — the unfiltered `get-prices` call was hitting multi-hundred-KB
+payloads per postcode). A repeat of the original Search Console check (indexing + impressions/clicks for the new
+113 URLs vs. comparable pages) is the obvious next review — see §12.
 
 ### Tier 4 — Informational / Blog (blog/*.html, linked from pages/blog.html hub)
 - Live: how-fast-can-you-sell-a-house-uk.html (sell house fast, average time to sell a house uk, how long to sell a house uk), what-is-a-property-buying-company.html (property buying company), property-valuation-guide.html (property valuation london, house valuation uk), uk-repossession-statistics-2026.html (real UK Finance/MoJ data, EEAT/freshness-driven, also used as a press-pitch asset — see press-pitch-repossession-stats.md), house-price-league-table-2026.html (added 2026-12-28)
@@ -122,7 +146,7 @@ One primary target URL per keyword cluster, so each high-value topic has a singl
 | sell house relocation | sell house moving abroad | C | /pages/relocation.html | form submit |
 | cash property buyers [area] | sell house fast [area], quick sale [area] | C | /locations/[slug].html (120 pages) | form submit / call |
 | [situation] in [area] (e.g. stop repossession in Croydon) | [situation] property sale [area] | C | /locations/[slug]/[situation].html (896 pages) | on-page form submit |
-| sell house fast [postcode] (e.g. SW11) | cash buyers [postcode] | C | /locations/[postcode-slug].html (8 pilot pages) | form submit / call |
+| sell house fast [postcode] (e.g. SW11) | cash buyers [postcode] | C | /locations/[postcode-slug].html (113 pages) | form submit / call |
 | sell my house fast london | sell house fast london | C | /pages/faq.html | form submit / call |
 | buy house for cash | buy my house for cash, buy house for cash uk | C | /buy-house-for-cash.html (added 2026-12-27) | form submit / call |
 
@@ -163,11 +187,12 @@ Not yet mapped to a page (tracked for future content, no dedicated URL currently
 
 ### Cluster E: Location Pages
 - Core: locations.html (sectioned by London boroughs, then by M25 county, plus a full situation-grouped
-  directory linking directly to all 896 combo pages so none of them sit more than one click from the hub)
+  directory linking directly to all 1,631 combo pages — 896 base-location + 791 postcode-page — so none of
+  them sit more than one click from the hub)
 - Spokes: 60 London borough/sub-area pages
 - Spokes: 60 M25-corridor town pages (Hertfordshire, Essex, Kent, Surrey, Buckinghamshire, Berkshire)
-- Spokes: 8 postcode-pilot pages (N1, E1, SE1, SW11, W10, NW3, E8, SE22), cross-linked to/from their parent
-  borough page
+- Spokes: 113 postcode pages (8-page 2026-09 pilot expanded sitewide 2026-12 — see §2 Tier 3b), cross-linked
+  to/from their parent borough or closest-matching sub-area page
 - Each location page (base and postcode alike) links to its own 7 situation combo pages, and each combo page
   links back to its location, to the situation's full guide page, and to the locations hub
 - Each location page links to related service pages and to nearby location pages
@@ -253,7 +278,7 @@ Not yet mapped to a page (tracked for future content, no dedicated URL currently
 ### Still to Implement
 - HowTo schema elsewhere (currently only on how-it-works.html)
 - Review/AggregateRating schema on the ~25 sub-area location pages (Acton, Battersea, Angel, etc. — the
-  single-average-price template) and the 8 postcode-pilot pages, which don't carry it yet
+  single-average-price template) and the 113 postcode pages, which don't carry it yet
 
 ## 6. Technical SEO Recommendations
 
@@ -294,6 +319,12 @@ Netlify's default pretty-URL behaviour already serves clean URLs without needing
 - "cash house buyers" shows 7 real impressions at position 65.14 in GSC despite not appearing in Semrush's `resource_organic` top-100 pull at all — Semrush's organic keyword database is itself sampled/modeled and can miss low-impression long-tail queries a site technically does get shown for. Doesn't change the "effectively not ranking" conclusion behind the `we-buy-any-house.html` build, but worth knowing GSC and Semrush won't always agree at the margins.
 - `buy-house-for-cash.html` (added 2026-12-27) and `we-buy-any-house.html` (added 2026-12-28) are both too new to show anything in this window — re-check in a few weeks.
 - Of the 8 postcode-pilot pages (§2 Tier 3b), only `/locations/nw3` shows real impressions in this window (142, beating the comparison borough `/locations/croydon`'s 36) — the other 7 (`n1`, `e1`, `se1`, `sw11`, `w10`, `e8`, `se22`) show zero. One pilot page doing well isn't yet evidence the approach generalizes; hold off scaling the postcode pilot further until more of the 8 show real signal.
+  - **2026-12-28 update: scaled anyway, by explicit user decision.** Shown this exact finding plus a scale
+    estimate (~150 London postcode districts, ~1,200 new files), the user chose "full expansion now" over
+    waiting for more pilot data or a smaller second wave. Expansion shipped the same day — 8 → 113 postcode
+    pages, 56 → 791 combo pages — see the full §2 Tier 3b note for scope and mechanics. The underlying
+    evidence here didn't change; this is a risk the user chose to accept, not a reversal of the finding. Worth
+    re-running this exact GSC check in a few weeks against the new 105 pages once they've had time to index.
 - Broad pattern across both Pages and Queries: plenty of real impressions exist for on-target queries (valuation/sell-fast queries for Bermondsey, Chelsea, Hackney, Canary Wharf, etc.) but average position sits in the 30s–60s almost everywhere, driving near-zero clicks — consistent with the backlink audit's finding that the domain's near-zero Authority Score (6) is likely the binding constraint on rankings, not page content.
 - Not yet checked: the specific page-level cannibalization review (whether any single query gets impressions split across 2+ indexed pages) — the single-dimension Pages/Queries export doesn't show that; would need a combined Page+Query export to close out properly.
 
@@ -516,12 +547,15 @@ in `js/rhb-flow.js` and `js/rhb-valuation.js`. Keep the event name in sync with 
 - Submit sitemap.xml
 - Monitor: repossession, cash buyers, sell house fast clusters
 - Set up weekly performance report email
-- **Pending**: review indexing + Performance data (impressions/clicks/position) for the 8 postcode-pilot pages
-  and their 56 combo pages, filtered to `/locations/n1`, `/locations/e1`, `/locations/se1`, `/locations/sw11`,
-  `/locations/w10`, `/locations/nw3`, `/locations/e8`, `/locations/se22` and subpaths, compared against a
-  similar-age borough page (e.g. Croydon) for context — this determines whether the postcode approach (§2
-  Tier 3b) gets extended to more postcodes/outer London or stays a one-off pilot. No Search Console access
-  from this environment, so this has to be pulled and shared manually.
+- **Done (2026-09 pilot), superseded**: the original review of the 8 postcode-pilot pages found only `nw3`
+  showing real signal (see the 2026-12-28 GSC note in §7) — the user chose to expand anyway (§2 Tier 3b), so
+  this is no longer a gate on anything, just background.
+- **New pending (2026-12-28 expansion)**: the same indexing + Performance check, re-run for the 105 new
+  postcode pages (and their 735 combo pages) once they've had a few weeks to be crawled/indexed — filtered to
+  `/locations/[new-postcode-slug]` and subpaths, compared against both the original 8's results and a
+  similar-age borough page. Given the original pilot's weak result, this re-check matters more than most —
+  it's the first real evidence on whether the full-expansion bet paid off. No Search Console access from this
+  environment, so this has to be pulled and shared manually.
 - **Pending (scheduled ~2026-09-28)**: re-check GSC indexing/impressions for the `ACTIVE_LOCATIONS`-canonicalized
   combo pages (§5) — whether the ~40 active locations' combo pages have started getting indexed/impressed, and
   whether the ~40 active base location pages moved at all now that they're competing against fewer
@@ -547,9 +581,11 @@ in `js/rhb-flow.js` and `js/rhb-valuation.js`. Keep the event name in sync with 
 
 ---
 
-*Strategy document prepared for rapidhousebuyer.co.uk. Review quarterly. Last synced to live site: 2026-11-30
-(128 base location pages + 896 Service x Location combo pages, including an 8-postcode inner-London pilot with
-its own 56 combo pages; England & Wales positioning; GTM/dataLayer analytics; light/blue site redesign;
-combo-page content differentiation + `ACTIVE_LOCATIONS` canonical consolidation; 404.html added; sitewide
-"Last updated" freshness dates; homepage SearchAction removed; `/zh-cn/` and `/zh-hk/` overseas-investor
-landing pages added; `pages/auctions.html` — Rapid House Auctions — added as a new cross-sell page).*
+*Strategy document prepared for rapidhousebuyer.co.uk. Review quarterly. Last synced to live site: 2026-12-28
+(233 base location pages + 1,631 Service x Location combo pages, including 113 postcode pages — an 8-page
+2026-09 pilot expanded sitewide 2026-12-28 to every London postcode district with real housing stock outside
+EC1-4/W1/WC1-2 — with their own 791 combo pages; England & Wales positioning; GTM/dataLayer analytics;
+light/blue site redesign; combo-page content differentiation + `ACTIVE_LOCATIONS` canonical consolidation;
+404.html added; sitewide "Last updated" freshness dates; homepage SearchAction removed; `/zh-cn/` and `/zh-hk/`
+overseas-investor landing pages added; `pages/auctions.html` — Rapid House Auctions — added as a new cross-sell
+page).*
