@@ -97,8 +97,10 @@ for the area data and CLAUDE.md's "Postcode pilot" section for the full mechanic
 to extend this to more postcodes or outer London** — see §12.
 
 ### Tier 4 — Informational / Blog (blog/*.html, linked from pages/blog.html hub)
-- Live: how-fast-can-you-sell-a-house-uk.html (sell house fast, average time to sell a house uk, how long to sell a house uk), what-is-a-property-buying-company.html (property buying company), property-valuation-guide.html (property valuation london, house valuation uk)
+- Live: how-fast-can-you-sell-a-house-uk.html (sell house fast, average time to sell a house uk, how long to sell a house uk), what-is-a-property-buying-company.html (property buying company), property-valuation-guide.html (property valuation london, house valuation uk), uk-repossession-statistics-2026.html (real UK Finance/MoJ data, EEAT/freshness-driven, also used as a press-pitch asset — see press-pitch-repossession-stats.md), house-price-league-table-2026.html (added 2026-12-28)
 - Pattern for future posts: how-to guides on repossession, probate, landlord exit, England & Wales property market analysis
+
+**2026-12-28 addition — house-price-league-table-2026.html**: built specifically as link-building/PR bait, modeled on the pattern found in the Semrush backlink gap analysis where a direct competitor (propertysolvers.co.uk) gets a large share of its ~2,000 referring domains from a single data-journalism story syndicated across Reach plc's regional titles (Manchester Evening News, Liverpool Echo, Wales Online, etc.) — exactly the kind of "how does my area compare" hook those titles run in parallel across editions. Uses real PropertyData year-on-year price-growth figures for 31 of our own 128 location pages (a representative spread across London + all six M25-corridor counties, not an exhaustive run), ranked, with an honest methodology note flagging the latest month's figures as provisional (standard caveat for any index built from the most recent sales) and one statistical outlier (Redbridge, -24.7%) called out rather than presented as confirmed. Every area named links to its own /locations/ page. Paired with a press release/pitch draft (a business document, not a live site page — see the press-pitch-*.md files at repo root) targeting the same outlet list identified in the backlink gap analysis.
 
 ### Keyword-to-Page Map
 
