@@ -38,16 +38,16 @@ http://rapidhousebuyer.co.uk/*      https://rapidhousebuyer.co.uk/:splat 301!
 # Legacy .html-suffixed URLs for pages that DO still exist, just at their
 # extensionless canonical URL — same GSC audit found these still indexed,
 # meaning Google may be crawling/indexing both forms as separate URLs
-/pages/repossession.html            /pages/repossession               301
-/pages/probate.html                 /pages/probate                    301
-/pages/debt.html                    /pages/debt                       301
-/pages/about.html                   /pages/about                      301
-/locations/lambeth.html             /locations/lambeth                301
-/locations/bermondsey.html          /locations/bermondsey             301
-/locations/kensington-and-chelsea.html /locations/kensington-and-chelsea 301
-/locations/chelsea.html             /locations/chelsea                301
-/locations/chingford.html           /locations/chingford              301
-/locations/angel.html               /locations/angel                  301
-/locations/battersea.html           /locations/battersea              301
-/locations/barking.html             /locations/barking                301
-/locations/camberwell.html          /locations/camberwell             301
+/pages/repossession.html            /pages/repossession               301!
+/pages/probate.html                 /pages/probate                    301!
+/pages/debt.html                    /pages/debt                       301!
+/pages/about.html                   /pages/about                      301!
+/locations/lambeth.html             /locations/lambeth                301!
+/locations/bermondsey.html          /locations/bermondsey             301!
+/locations/kensington-and-chelsea.html /locations/kensington-and-chelsea 301!
+/locations/chelsea.html             /locations/chelsea                301!
+/locations/chingford.html           /locations/chingford              301!
+/locations/angel.html               /locations/angel                  301!
+/locations/battersea.html           /locations/battersea              301!
+/locations/barking.html             /locations/barking                301!
+/locations/camberwell.html          /locations/camberwell             301!
